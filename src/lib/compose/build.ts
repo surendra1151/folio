@@ -170,7 +170,11 @@ function list(copy: Copy, flags: Flags): Node {
     ]),
   )
   return shell(flags, [
-    headerBlock(copy, flags, null),
+    el("div", "min-w-0", [
+      paragraph(eyebrow, copy.eyebrow),
+      heading(`${titleClass} ${titleSize(flags.density)} mt-1`, `${copy.rows.length} in this list`),
+    ]),
+    paragraph(`${bodyClass} mt-2`, copy.lede),
     el("ul", "mt-2 divide-y divide-stone-200", items),
     actionRow(copy, flags),
   ], "section", "max-w-lg")

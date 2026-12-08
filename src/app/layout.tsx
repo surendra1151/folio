@@ -20,9 +20,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Facet — component studio",
+  title: "Galley — component studio",
   description:
-    "Plan a frontend component from a brief, preview every state, and copy the React.",
+    "Compose one interface component, keep its revisions, and copy the React.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

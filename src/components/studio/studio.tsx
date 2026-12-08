@@ -1,8 +1,10 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
@@ -12,8 +14,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { PreviewNode } from "@/components/studio/preview"
+import { requestComposition } from "@/lib/compose-client"
 import type { Density, Facet, Tone, ViewName } from "@/lib/compose"
 import { examples } from "@/lib/examples"
+import { deletePiece, duplicatePiece, updatePiece, useLibrary, type Piece } from "@/lib/library"
 import { cn } from "cn"
 
 type Choice<T extends string> = { id: T; label: string }
@@ -45,13 +49,16 @@ const levelTone = {
   warn: "text-amber-900",
 } as const
 
-export function Studio() {
-  const [prompt, setPrompt] = useState("")
+function StudioSession({ piece }: { piece: Piece }) {
+  const router = useRouter()
+  const pieceId = piece.id
+  const [prompt, setPrompt] = useState(piece.prompt)
+  const [title, setTitle] = useState(piece.title)
   const [instruction, setInstruction] = useState("")
   const [tone, setTone] = useState<Tone | "auto">("auto")
   const [density, setDensity] = useState<Density | "auto">("auto")
-  const [facets, setFacets] = useState<Facet[]>([])
-  const [active, setActive] = useState(0)
+  const [facets, setFacets] = useState<Facet[]>(piece.revisions)
+  const [active, setActive] = useState(() => Math.max(piece.revisions.length - 1, 0))
   const [view, setView] = useState<ViewName>("default")
   const [frame, setFrame] = useState<"desk" | "phone">("desk")
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle")
@@ -66,7 +73,7 @@ export function Studio() {
     if (status === "loading") return "Planning the component."
     if (status === "error") return error
     if (facet) return facet.revisionNote
-    return "The brief stays in this session."
+    return "Saved in this browser."
   }, [status, error, facet])
 
   async function run(mode: "create" | "revise", nextPrompt = prompt) {
@@ -84,31 +91,34 @@ export function Studio() {
     setError("")
     setCopied(false)
     try {
-      const response = await fetch("/api/compose", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          prompt: nextPrompt,
-          instruction: mode === "revise" ? instruction : "",
-          tone: tone === "auto" ? undefined : tone,
-          density: density === "auto" ? undefined : density,
-          mode,
-          previous: mode === "revise" ? facet?.flags : undefined,
-        }),
+      const result = await requestComposition({
+        prompt: nextPrompt,
+        instruction: mode === "revise" ? instruction : "",
+        tone: tone === "auto" ? undefined : tone,
+        density: density === "auto" ? undefined : density,
+        mode,
+        previous: mode === "revise" ? facet?.flags : undefined,
       })
-      const payload = (await response.json()) as { facet?: Facet; error?: string }
-      if (!response.ok || !payload.facet) {
+      if (!result.facet) {
         setStatus("error")
-        setError(payload.error ?? "The component didn't come back.")
+        setError(result.error ?? "The component didn't come back.")
         return
       }
+      const nextRevisions = mode === "create" ? [result.facet] : [...facets, result.facet]
+      const nextActive = nextRevisions.length - 1
+      const nextTitle = facet && title.trim() && title.trim() !== facet.name ? title.trim() : result.facet.name
       setPrompt(nextPrompt)
-      setFacets((current) =>
-        mode === "create" ? [payload.facet as Facet] : [...current, payload.facet as Facet],
-      )
-      setActive(mode === "create" ? 0 : facets.length)
+      setTitle(nextTitle)
+      setFacets(nextRevisions)
+      setActive(nextActive)
       setView("default")
       setInstruction("")
+      updatePiece(pieceId, {
+        prompt: nextPrompt,
+        title: nextTitle,
+        revisions: nextRevisions,
+        active: nextActive,
+      })
       setStatus("idle")
     } catch {
       setStatus("error")
@@ -129,30 +139,74 @@ export function Studio() {
     }
   }
 
+  function downloadSource() {
+    if (!facet) return
+    const file = new File([facet.source], `${facet.name}.tsx`, { type: "text/plain" })
+    const url = URL.createObjectURL(file)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = file.name
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="flex min-h-dvh w-full min-w-0 flex-col overflow-x-hidden bg-background text-foreground lg:h-dvh lg:overflow-hidden">
       <header className="flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
-        <div className="flex items-baseline gap-3">
-          <p className="font-[family-name:var(--font-fraunces)] text-2xl leading-none tracking-tight italic">
-            Facet
-          </p>
-          <p className="hidden text-sm text-muted-foreground sm:block">
-            Component studio
-          </p>
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href="/"
+            className="font-[family-name:var(--font-fraunces)] text-2xl leading-none tracking-tight italic"
+          >
+            Galley
+          </Link>
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Piece title</span>
+            <Input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              onBlur={() => {
+                const next = title.trim() || facet?.name || "Untitled"
+                setTitle(next)
+                updatePiece(pieceId, { title: next })
+              }}
+              className="h-8 border-transparent bg-transparent shadow-none"
+            />
+          </label>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Tooltip>
             <TooltipTrigger
               className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground"
-              aria-label="How the design model runs"
             >
               On-device
             </TooltipTrigger>
             <TooltipContent>
-              The brief is planned in this session. It is not sent to a model provider.
+              The brief is planned in this browser and the piece is saved here. It is not sent to a model provider.
             </TooltipContent>
           </Tooltip>
-          <Badge variant="outline">React · Tailwind</Badge>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              const copy = duplicatePiece(pieceId)
+              if (copy) router.push(`/g/${copy.id}`)
+            }}
+          >
+            Duplicate
+          </Button>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              deletePiece(pieceId)
+              router.push("/")
+            }}
+          >
+            Delete
+          </Button>
         </div>
       </header>
 
@@ -340,8 +394,8 @@ export function Studio() {
                     Nothing on the canvas yet.
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    Write a brief, or start from one beside the canvas. Facet plans the
-                    anatomy, renders every state, and hands you the React.
+                    Write a brief, or start from one beside the canvas. Galley plans the
+                    anatomy, renders every state, and keeps the piece in this browser.
                   </p>
                 </div>
               )}
@@ -402,9 +456,14 @@ export function Studio() {
                       <p className="text-xs text-muted-foreground">
                         {facet.name}.tsx · view prop for each state
                       </p>
-                      <Button type="button" size="xs" variant="outline" onClick={() => void copySource()}>
-                        {copied ? "Copied" : "Copy"}
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button type="button" size="xs" variant="outline" onClick={() => void copySource()}>
+                          {copied ? "Copied" : "Copy"}
+                        </Button>
+                        <Button type="button" size="xs" variant="outline" onClick={downloadSource}>
+                          Download
+                        </Button>
+                      </div>
                     </div>
                     <pre className="max-h-[28rem] max-w-full overflow-auto rounded-lg bg-stone-950 p-3 text-[11px] leading-relaxed text-stone-100">
                       <code>{facet.source}</code>
@@ -483,4 +542,34 @@ export function Studio() {
       </div>
     </div>
   )
+}
+
+export function Studio({ pieceId }: { pieceId: string }) {
+  const router = useRouter()
+  const library = useLibrary()
+  const piece = library.pieces.find((item) => item.id === pieceId)
+
+  if (!library.ready) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background px-6">
+        <p className="text-sm text-muted-foreground">Opening this piece.</p>
+      </div>
+    )
+  }
+
+  if (!piece) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+        <p className="font-[family-name:var(--font-fraunces)] text-3xl italic">This piece is not in the library.</p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          It may have been deleted in this browser. The galley only keeps what was saved here.
+        </p>
+        <Button type="button" onClick={() => router.push("/")}>
+          Back to the library
+        </Button>
+      </div>
+    )
+  }
+
+  return <StudioSession key={piece.id} piece={piece} />
 }

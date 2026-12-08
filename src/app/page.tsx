@@ -1,5 +1,5 @@
-import { Studio } from "@/components/studio/studio";
+import { Library } from "@/components/library/library";
 
 export default function Page() {
-  return <Studio />;
+  return <Library />;
 }

@@ -260,7 +260,7 @@ const team: Copy = {
 const design: Copy = {
   domainLabel: "the library",
   componentBase: "Library",
-  eyebrow: "Facet",
+  eyebrow: "Component",
   title: "Button, quiet",
   shortTitle: "Button",
   lede: "One filled action, a visible focus ring, and a label that says what happens.",
@@ -286,7 +286,7 @@ const design: Copy = {
     { name: "Archive", price: "$40", cadence: "per seat", detail: "When the system itself is the work.", features: ["Tokens", "Guests", "Audit"], featured: false },
   ],
   stats: [
-    { label: "Facets", value: "36", hint: "12 ready" },
+    { label: "Pieces", value: "36", hint: "12 ready" },
     { label: "In review", value: "5", hint: "Need a pass" },
     { label: "A11y warns", value: "3", hint: "Open" },
   ],
@@ -435,11 +435,11 @@ export function componentName(base: string, scenario: Scenario) {
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join("")
-  let name = `${pascal || "Facet"}${suffix[scenario] ?? "Card"}`
+  let name = `${pascal || "Piece"}${suffix[scenario] ?? "Card"}`
   if (scenario === "pricing") {
     if (/plans$/i.test(pascal)) name = pascal
     else if (/plan$/i.test(pascal)) name = `${pascal}s`
-    else name = `${pascal || "Facet"}Plans`
+    else name = `${pascal || "Piece"}Plans`
   }
-  return /^[A-Za-z]/.test(name) ? name : `Facet${name}`
+  return /^[A-Za-z]/.test(name) ? name : `Piece${name}`
 }
