@@ -1,0 +1,162 @@
+import type { Density, DomainId, Flags, Scenario, Tone } from "./types"
+
+const SCENARIOS: { scenario: Scenario; pattern: RegExp }[] = [
+  { scenario: "dialog", pattern: /\b(dialog|modal|confirm|confirmation|discard|delete)\b/i },
+  { scenario: "empty", pattern: /\b(empty state|zero state|nothing here|no saved|no results)\b/i },
+  { scenario: "pricing", pattern: /\b(pricing|prices|tiers|tier|plans)\b/i },
+  { scenario: "form", pattern: /\b(form|signup|sign up|sign-up|log in|login|fields)\b/i },
+  { scenario: "banner", pattern: /\b(banner|callout|notice|alert)\b/i },
+  { scenario: "stats", pattern: /\b(stats|statistics|metrics|kpi)\b/i },
+  { scenario: "list", pattern: /\b(list|feed|activity|table|rows|timeline)\b/i },
+  { scenario: "card", pattern: /\b(card|panel|tile)\b/i },
+]
+
+const DOMAINS: { domain: DomainId; pattern: RegExp }[] = [
+  { domain: "billing", pattern: /\b(invoice|invoices|billing|overdue|payment|receipt)\b/i },
+  { domain: "deploy", pattern: /\b(deploy|deploys|commit|shipped|release|environment|staging)\b/i },
+  { domain: "support", pattern: /\b(ticket|tickets|support|inbox|conversation)\b/i },
+  { domain: "team", pattern: /\b(member|members|teammate|invite|seat|colleague)\b/i },
+  { domain: "design", pattern: /\b(component|components|facet|facets|token|critique|library)\b/i },
+  { domain: "reading", pattern: /\b(article|articles|bookmark|bookmarks|essay|reading)\b/i },
+]
+
+const STOP = new Set([
+  "a", "an", "the", "for", "with", "and", "or", "to", "of", "on", "in", "into",
+  "from", "that", "this", "show", "include", "please", "using", "use", "its",
+  "it", "be", "is", "are", "make", "me", "my", "our", "before", "after", "once",
+])
+
+function lastMatch<T>(text: string, rules: { value: T; pattern: RegExp }[]) {
+  let best: { value: T; index: number } | undefined
+  for (const rule of rules) {
+    const match = rule.pattern.exec(text)
+    if (match && (best === undefined || match.index >= best.index)) {
+      best = { value: rule.value, index: match.index }
+    }
+  }
+  return best?.value
+}
+
+export function detectScenario(text: string): Scenario | undefined {
+  for (const rule of SCENARIOS) {
+    if (rule.pattern.test(text)) return rule.scenario
+  }
+  return undefined
+}
+
+export function detectDomain(text: string): DomainId | undefined {
+  for (const rule of DOMAINS) {
+    if (rule.pattern.test(text)) return rule.domain
+  }
+  return undefined
+}
+
+function titleCase(value: string) {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ")
+}
+
+export function subjectFrom(prompt: string) {
+  const forMatch = prompt.match(/\bfor\s+(?:an?\s+|the\s+)?([^.,\n]+)/i)
+  const source = forMatch?.[1]?.replace(/\bwith\b[\s\S]*/, "") ?? prompt
+  const words = source
+    .replace(/[^a-zA-Z0-9\s'-]/g, " ")
+    .split(/\s+/)
+    .filter((word) => {
+      const lower = word.toLowerCase()
+      if (!lower || STOP.has(lower)) return false
+      if (SCENARIOS.some((rule) => rule.pattern.test(lower))) return false
+      if (DOMAINS.some((rule) => rule.pattern.test(lower))) return false
+      return !/^(quiet|quieter|calm|dense|denser|compact|warm|confident|single)$/i.test(lower)
+    })
+  const subject = titleCase(words.slice(0, 4).join(" "))
+  return subject || "Workspace"
+}
+
+function applyBool(current: boolean, text: string, on: RegExp, off: RegExp) {
+  if (off.test(text)) return false
+  if (on.test(text)) return true
+  return current
+}
+
+export function readFlags(input: {
+  prompt: string
+  instruction?: string
+  tone?: Tone
+  density?: Density
+  mode: "create" | "revise"
+  previous?: Flags
+}): Flags {
+  const instruction = input.instruction?.trim() ?? ""
+  const revising = input.mode === "revise" && input.previous
+  const source = revising ? instruction : input.prompt
+
+  const scenario = detectScenario(source) ?? (revising ? input.previous!.scenario : "card")
+  const domain = detectDomain(source) ?? (revising ? input.previous!.domain : "generic")
+
+  const tone =
+    lastMatch(source, [
+      { value: "quiet" as const, pattern: /\b(quiet|quieter|calm|subtle|restrained)\b/i },
+      { value: "warm" as const, pattern: /\b(warm|warmer|friendly|friendlier)\b/i },
+      { value: "confident" as const, pattern: /\b(bold|bolder|confident|strong|loud)\b/i },
+    ]) ??
+    input.tone ??
+    (revising ? input.previous!.tone : "quiet")
+
+  const density =
+    lastMatch(source, [
+      { value: "compact" as const, pattern: /\b(dense|denser|compact|tight|tighter)\b/i },
+      { value: "generous" as const, pattern: /\b(generous|spacious|roomy|airy|loose|looser)\b/i },
+    ]) ??
+    input.density ??
+    (revising ? input.previous!.density : "regular")
+
+  const previous = revising ? input.previous! : undefined
+
+  return {
+    scenario,
+    tone,
+    density,
+    domain,
+    hideSecondary: applyBool(
+      previous?.hideSecondary ?? false,
+      source,
+      /(?:single|only one|one)\s+(?:primary\s+|pay\s+|main\s+)?(?:action|button)|\b(drop|remove|hide) the secondary\b/i,
+      /\b(add|bring back) (?:a |the )?secondary\b/i,
+    ),
+    shortTitle: applyBool(previous?.shortTitle ?? false, source, /\b(shorten|shorter title|short title)\b/i, /\blonger title\b/i),
+    hideMarketing: applyBool(
+      previous?.hideMarketing ?? false,
+      source,
+      /\b(no marketing|without (?:a )?checkbox|no checkbox)\b/i,
+      /\b(add|bring back) (?:a |the )?(?:marketing )?checkbox\b/i,
+    ),
+    hideBadge: applyBool(
+      previous?.hideBadge ?? false,
+      source,
+      /\b(drop|remove|hide) the (?:status )?badge\b/i,
+      /\b(add|bring back) the (?:status )?badge\b/i,
+    ),
+  }
+}
+
+export function revisionNote(previous: Flags | undefined, next: Flags) {
+  if (!previous) return "Read the brief and planned the component."
+  const changes: string[] = []
+  if (previous.scenario !== next.scenario) changes.push(`rebuilt it as a ${next.scenario}`)
+  if (previous.domain !== next.domain) changes.push(`moved the subject to ${next.domain}`)
+  if (previous.tone !== next.tone) changes.push(`shifted the tone to ${next.tone}`)
+  if (previous.density !== next.density) changes.push(`set the density to ${next.density}`)
+  if (previous.hideSecondary !== next.hideSecondary) {
+    changes.push(next.hideSecondary ? "dropped the secondary action" : "brought the secondary action back")
+  }
+  if (!previous.shortTitle && next.shortTitle) changes.push("shortened the title")
+  if (!previous.hideMarketing && next.hideMarketing) changes.push("removed the marketing checkbox")
+  if (!previous.hideBadge && next.hideBadge) changes.push("removed the status badge")
+  if (!changes.length) changes.push("kept the structure and read the brief again")
+  const sentence = changes.join(", ")
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1) + "."
+}
