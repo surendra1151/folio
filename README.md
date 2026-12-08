@@ -4,6 +4,8 @@ Facet is a frontend component studio. You write a brief, it plans the component,
 
 The shape comes from smaller prompt-to-component projects, especially [Compoder](https://github.com/IamLiuLv/compoder): describe a component, preview it, revise it. Facet keeps that workflow on the frontend. There is no database, no account, and no model key. A design model on this machine reads the brief, chooses the anatomy, writes the copy, checks contrast, and emits the component.
 
+The product reasoning — the use case, why this exists, and what it refuses to be — is in [IDEA.md](./IDEA.md).
+
 ## Use it
 
 1. Write a brief, or start from one of the six on the left.
