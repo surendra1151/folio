@@ -80,7 +80,7 @@ export function Library() {
       router.push(`/g/${piece.id}`)
     } catch {
       setStatus("error")
-      setError("Galley couldn't reach the design model.")
+      setError("Proof couldn't reach the design model.")
     }
   }
 
@@ -89,7 +89,7 @@ export function Library() {
       <header className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
         <div className="flex items-baseline gap-3">
           <p className="font-[family-name:var(--font-fraunces)] text-2xl leading-none tracking-tight italic">
-            Galley
+            Proof
           </p>
           <p className="hidden text-sm text-muted-foreground sm:block">Component studio</p>
         </div>
@@ -200,7 +200,7 @@ export function Library() {
           ) : visible.length === 0 ? (
             <div className="rounded-2xl border bg-card px-6 py-10">
               <p className="font-[family-name:var(--font-fraunces)] text-3xl italic tracking-tight">
-                {library.pieces.length === 0 ? "The galley is empty." : "Nothing matches."}
+                {library.pieces.length === 0 ? "No proofs yet." : "Nothing matches."}
               </p>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">
                 {library.pieces.length === 0

@@ -18,7 +18,8 @@ type LibrarySnapshot = {
   pieces: Piece[]
 }
 
-const STORAGE_KEY = "galley.v1"
+const STORAGE_KEY = "proof.v1"
+const LEGACY_KEY = "galley.v1"
 const EMPTY: LibrarySnapshot = { ready: false, pieces: [] }
 
 let snapshot: LibrarySnapshot = EMPTY
@@ -53,7 +54,7 @@ export function hydrateLibrary() {
   if (snapshot.ready || typeof window === "undefined") return
   let pieces: Piece[] = []
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Piece[]
       if (Array.isArray(parsed)) pieces = parsed.filter((piece) => piece && piece.id && Array.isArray(piece.revisions))
