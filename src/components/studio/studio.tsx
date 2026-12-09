@@ -158,7 +158,7 @@ function StudioSession({ piece }: { piece: Piece }) {
             href="/"
             className="font-[family-name:var(--font-fraunces)] text-2xl leading-none tracking-tight italic"
           >
-            Proof
+            Folio
           </Link>
           <label className="min-w-0 flex-1">
             <span className="sr-only">Piece title</span>
@@ -394,7 +394,7 @@ function StudioSession({ piece }: { piece: Piece }) {
                     Nothing on the canvas yet.
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    Write a brief, or start from one beside the canvas. Proof plans the
+                    Write a brief, or start from one beside the canvas. Folio plans the
                     anatomy, renders every state, and keeps the piece in this browser.
                   </p>
                 </div>
@@ -562,7 +562,7 @@ export function Studio({ pieceId }: { pieceId: string }) {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
         <p className="font-[family-name:var(--font-fraunces)] text-3xl italic">This piece is not in the library.</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          It may have been deleted in this browser. Proof only keeps what was saved here.
+          It may have been deleted in this browser. Folio only keeps what was saved here.
         </p>
         <Button type="button" onClick={() => router.push("/")}>
           Back to the library

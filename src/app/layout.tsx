@@ -20,7 +20,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Proof — component studio",
+  title: "Folio — component studio",
   description:
     "Compose one interface component, keep its revisions, and copy the React.",
 };

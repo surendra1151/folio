@@ -1,6 +1,6 @@
-# Proof — idea
+# Folio — idea
 
-Proof is a workbench for one interface component. You describe the job of the component in a sentence. Proof plans the anatomy, renders the component in the states a real screen actually has, critiques the decisions, and hands you React and Tailwind that matches the preview.
+Folio is a workbench for one interface component. You describe the job of the component in a sentence. Folio plans the anatomy, renders the component in the states a real screen actually has, critiques the decisions, and hands you React and Tailwind that matches the preview.
 
 The unit of work is a component, not a page and not an app. The application around that unit is a library. Each piece is saved in the browser with its brief and its revisions. You can leave, come back, duplicate a piece, delete it, or download the React file. Nothing is sent to a model provider, and nothing is stored on a server.
 
@@ -15,7 +15,7 @@ What they do not have yet is the specimen. The first hour on that component is u
 - Whether the status can be read without its color, and whether the text clears contrast.
 - A first cut of the markup that matches those decisions, so review is about the component and not about a description of it.
 
-Proof is the place that hour happens. You leave with a component you can argue with, revise in a sentence, and paste.
+Folio is the place that hour happens. You leave with a component you can argue with, revise in a sentence, and paste.
 
 ### Who it is for
 
@@ -44,7 +44,7 @@ That is the whole product. One brief, one component, its states, a critique, the
 
 The expensive mistakes in component work are decisions, not syntax.
 
-A generated page hides them. It gives you a hero, three cards, and a footer, and the empty state is whatever the model remembered. Proof refuses that shape. If you asked for a billing card, you get a billing card, and you are forced to look at what happens when there is no invoice, when the record is late, and when the request failed. Those three views are where most components are unfinished when they ship.
+A generated page hides them. It gives you a hero, three cards, and a footer, and the empty state is whatever the model remembered. Folio refuses that shape. If you asked for a billing card, you get a billing card, and you are forced to look at what happens when there is no invoice, when the record is late, and when the request failed. Those three views are where most components are unfinished when they ship.
 
 The critique is on the same screen as the pixels. "One filled action" is not a blog post. It is a note on the revision you are looking at, next to the button that is actually filled. Contrast is a measured ratio for the colors in that revision, not a reminder to check contrast later.
 
@@ -58,7 +58,7 @@ We looked for a frontend project that already included AI and was not a famous o
 
 The project that matched the job was [Compoder](https://github.com/IamLiuLv/compoder), around 285 stars. Its idea is the right one: describe a component, generate it, preview it, revise it, and let the stack be React and Tailwind. The product around that idea is an engine. It wants Docker, MongoDB, an account, a model key, and a separate renderer for each component library before a card appears on screen.
 
-Proof keeps the idea and drops the engine. The frontend is the product: the brief, the canvas, the states, the critique, the code. A design model in the session classifies the brief, writes copy for the domain it recognized, composes a render tree from known pieces, and scores the result. There is no database, no account, and no model provider. The brief is not sent anywhere.
+Folio keeps the idea and drops the engine. The frontend is the product: the brief, the canvas, the states, the critique, the code. A design model in the session classifies the brief, writes copy for the domain it recognized, composes a render tree from known pieces, and scores the result. There is no database, no account, and no model provider. The brief is not sent anywhere.
 
 Other projects in the same search were real and were the wrong shape for this:
 
@@ -95,7 +95,7 @@ The critique is specific to the component on the canvas.
 - A dialog whose only button is the destructive one is a warning. Cancel has to come back before that ships.
 - Two filled buttons is a warning. One filled button is the point.
 - A compact form with too many fields is a warning. Density is a choice, and it can be the wrong choice.
-- An empty state with a next action passes. An empty state that only says nothing happened is a dead end, so Proof does not produce that.
+- An empty state with a next action passes. An empty state that only says nothing happened is a dead end, so Folio does not produce that.
 - Compact buttons are 36 pixels. The critique says so, and says that 44 is the comfort target. Regular and generous densities clear it.
 - Contrast is reported as a ratio against 4.5:1, for body text, secondary text, the filled button label, and the status badge.
 
