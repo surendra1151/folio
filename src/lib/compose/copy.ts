@@ -5,7 +5,7 @@ export type FieldCopy = {
   label: string
   placeholder: string
   value: string
-  type?: "text" | "email"
+  type?: "text" | "email" | "tel"
 }
 
 export type RowCopy = {

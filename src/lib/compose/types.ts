@@ -59,7 +59,7 @@ export type Node =
       labelClassName: string
       placeholder: string
       value?: string
-      type?: "text" | "email"
+      type?: "text" | "email" | "tel"
     }
   | { kind: "check"; className: string; label: string; checked: boolean }
   | { kind: "badge"; className: string; text: string }
@@ -87,6 +87,13 @@ export type Node =
       imagePlaceholder: boolean
     }
 
+export type ExtraField = {
+  label: string
+  placeholder: string
+  value: string
+  type?: "text" | "email" | "tel"
+}
+
 export type Flags = {
   scenario: Scenario
   tone: Tone
@@ -98,6 +105,7 @@ export type Flags = {
   hideBadge: boolean
   cards: boolean
   imagePlaceholder: boolean
+  extraFields: ExtraField[]
 }
 
 export type Finding = {

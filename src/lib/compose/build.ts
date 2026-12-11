@@ -170,7 +170,18 @@ function card(copy: Copy, flags: Flags): Node {
   ])
 }
 
+function listed(labels: string[]) {
+  const names = labels.map((label) => label.toLowerCase())
+  if (names.length <= 1) return names[0] ?? ""
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`
+}
+
 function form(copy: Copy, flags: Flags, blank: boolean): Node {
+  const seen = new Set(copy.fields.map((field) => field.label.toLowerCase()))
+  const fields = [
+    ...copy.fields,
+    ...flags.extraFields.filter((field) => !seen.has(field.label.toLowerCase())),
+  ]
   const formCopy =
     flags.domain === "design"
       ? {
@@ -178,12 +189,15 @@ function form(copy: Copy, flags: Flags, blank: boolean): Node {
           eyebrow: "Account",
           title: "Join the critique",
           shortTitle: "Join",
-          lede: "Name, work email, and the role you ship in.",
+          lede: flags.extraFields.length
+            ? `${listed(fields.map((field) => field.label)).replace(/^./, (letter) => letter.toUpperCase())}.`
+            : "Name, work email, and the role you ship in.",
           primary: "Create account",
           secondary: "Cancel",
+          fields,
         }
-      : copy
-  const fields = formCopy.fields.map((field) => ({
+      : { ...copy, fields }
+  const inputs = formCopy.fields.map((field) => ({
     kind: "input" as const,
     className: fieldInput,
     label: field.label,
@@ -195,7 +209,7 @@ function form(copy: Copy, flags: Flags, blank: boolean): Node {
   const children: Node[] = [
     headerBlock(formCopy, flags, null),
     paragraph(`${bodyClass} mt-2`, formCopy.lede),
-    el("div", "mt-4 grid gap-3", fields),
+    el("div", "mt-4 grid gap-3", inputs),
   ]
   if (!flags.hideMarketing) {
     children.push({
@@ -381,7 +395,9 @@ export function summaryFor(copy: Copy, flags: Flags) {
         : "Search, a status filter, and a list or grid of the same records."
     : flags.scenario === "empty"
       ? "The empty state offers one next step."
-      : flags.hideSecondary
+      : flags.scenario === "form" && flags.extraFields.length
+      ? `Includes ${listed(flags.extraFields.map((field) => field.label))}. ${flags.hideSecondary ? "One action." : "A primary action and a quieter second choice."}`
+    : flags.hideSecondary
         ? "One action."
         : "A primary action and a quieter second choice."
   return `${tone}, ${flags.density} ${kind[flags.scenario]} for ${copy.domainLabel}. ${action}`

@@ -330,6 +330,26 @@ async function main() {
     })
   }
 
+  await check("interfaces", "IF-phone", "A phone number added in the brief appears on the form", async () => {
+    await page.$eval("#brief", (element) => {
+      const prototype = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")
+      prototype.set.call(element, "")
+      element.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    await page.click("#brief")
+    await page.type(
+      "#brief",
+      "Signup form for a design critique tool. Name, work email, and role. No marketing checkbox. Add a phone number too.",
+    )
+    await clickExact(page, "Compose again")
+    await waitForText(page, "and phone")
+    const phone = await page.$eval('main input[type="tel"]', (element) => element.value)
+    if (phone !== "+1 415 555 0198") throw new Error(`phone value is ${phone}`)
+    const body = await text(page, "main")
+    if (!body.includes("Create account")) throw new Error("the signup form was replaced")
+    if (body.includes("Email me product updates")) throw new Error("the marketing checkbox came back")
+  })
+
   await check("dashboard", "UI-11", "Search, status, and grid change the same projects", async () => {
     await composeAgain(page, supported.find((item) => item.id === "IF-dashboard").brief, "ProjectsDashboard")
     await clickExact(page, "Grid")

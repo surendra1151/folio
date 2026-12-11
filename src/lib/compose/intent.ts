@@ -1,4 +1,4 @@
-import type { Density, DomainId, Flags, Scenario, Tone } from "./types"
+import type { Density, DomainId, ExtraField, Flags, Scenario, Tone } from "./types"
 
 const SCENARIOS: { scenario: Scenario; pattern: RegExp }[] = [
   {
@@ -111,6 +111,32 @@ export function subjectFrom(prompt: string) {
   return subject || "Workspace"
 }
 
+const EXTRA_FIELDS: { mention: RegExp; drop: RegExp; field: ExtraField }[] = [
+  {
+    mention: /\b(?:phone(?:\s+numbers?)?|mobile(?:\s+numbers?)?|telephone)\b/i,
+    drop: /\b(?:remove|drop|hide|without|no)\b[^.]{0,40}\b(?:phone(?:\s+numbers?)?|mobile(?:\s+numbers?)?|telephone)\b/i,
+    field: {
+      label: "Phone",
+      placeholder: "+1 415 555 0100",
+      value: "+1 415 555 0198",
+      type: "tel",
+    },
+  },
+]
+
+function extraFieldsFrom(source: string, previous: ExtraField[] | undefined, revising: boolean) {
+  const kept = revising ? [...(previous ?? [])] : []
+  for (const rule of EXTRA_FIELDS) {
+    const index = kept.findIndex((field) => field.label === rule.field.label)
+    if (rule.drop.test(source)) {
+      if (index >= 0) kept.splice(index, 1)
+      continue
+    }
+    if (rule.mention.test(source) && index < 0) kept.push(rule.field)
+  }
+  return kept
+}
+
 function applyBool(current: boolean, text: string, on: RegExp, off: RegExp) {
   if (off.test(text)) return false
   if (on.test(text)) return true
@@ -182,6 +208,7 @@ export function readFlags(input: {
       /\b(image|photo|picture|thumbnail)\b/i,
       /\b(remove|drop|hide) the (?:image|photo|picture|thumbnail)\b/i,
     ),
+    extraFields: extraFieldsFrom(source, previous?.extraFields, Boolean(previous)),
   }
 }
 
@@ -202,6 +229,14 @@ export function revisionNote(previous: Flags | undefined, next: Flags) {
   if (previous.cards && !next.cards) changes.push("returned the records to rows")
   if (!previous.imagePlaceholder && next.imagePlaceholder) changes.push("added an image placeholder")
   if (previous.imagePlaceholder && !next.imagePlaceholder) changes.push("removed the image placeholder")
+  const before = new Set(previous.extraFields.map((field) => field.label))
+  const after = new Set(next.extraFields.map((field) => field.label))
+  for (const label of after) {
+    if (!before.has(label)) changes.push(`added a ${label.toLowerCase()} field`)
+  }
+  for (const label of before) {
+    if (!after.has(label)) changes.push(`removed the ${label.toLowerCase()} field`)
+  }
   if (!changes.length) changes.push("kept the structure and read the brief again")
   const sentence = changes.join(", ")
   return sentence.charAt(0).toUpperCase() + sentence.slice(1) + "."

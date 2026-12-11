@@ -48,7 +48,7 @@ function emit(node: Node, depth: number): string {
   }
 
   if (node.kind === "input") {
-    const type = node.type === "email" ? "email" : "text"
+    const type = node.type === "email" || node.type === "tel" ? node.type : "text"
     const value = node.value ? ` defaultValue={${JSON.stringify(node.value)}}` : ""
     return [
       `${indent}<label className="block">`,

@@ -48,7 +48,25 @@ function readPrevious(value: unknown): Flags | undefined {
     hideBadge: record.hideBadge === true,
     cards: record.cards === true,
     imagePlaceholder: record.imagePlaceholder === true,
+    extraFields: readExtraFields(record.extraFields),
   }
+}
+
+function readExtraFields(value: unknown): Flags["extraFields"] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!item || typeof item !== "object") return []
+    const field = item as Record<string, unknown>
+    const label = typeof field.label === "string" ? field.label.trim() : ""
+    if (!label || label.length > 40) return []
+    const type = field.type === "email" || field.type === "tel" || field.type === "text" ? field.type : "text"
+    return [{
+      label,
+      placeholder: typeof field.placeholder === "string" ? field.placeholder.slice(0, 80) : "",
+      value: typeof field.value === "string" ? field.value.slice(0, 80) : "",
+      type: type as "text" | "email" | "tel",
+    }]
+  }).slice(0, 6)
 }
 
 export async function POST(request: Request) {

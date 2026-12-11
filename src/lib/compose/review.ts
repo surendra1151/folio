@@ -136,7 +136,7 @@ export function critiqueFor(copy: Copy, flags: Flags, node: Node): Finding[] {
         : "Placeholder text is a hint. The name of the field is the label.",
       level: "pass",
     })
-    if (flags.density === "compact" && copy.fields.length > 3) {
+    if (flags.density === "compact" && copy.fields.length + flags.extraFields.length > 3) {
       findings.push({
         title: "Tight for this many fields",
         detail: "Compact density with a long form makes the labels collide. Regular density will scan better.",
