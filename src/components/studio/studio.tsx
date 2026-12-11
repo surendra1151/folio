@@ -165,8 +165,8 @@ function StudioSession({ piece }: { piece: Piece }) {
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              onBlur={() => {
-                const next = title.trim() || facet?.name || "Untitled"
+              onBlur={(event) => {
+                const next = event.currentTarget.value.trim() || facet?.name || "Untitled"
                 setTitle(next)
                 updatePiece(pieceId, { title: next })
               }}
