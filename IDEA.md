@@ -77,10 +77,10 @@ Compoder was the one whose idea survived contact with "we will do this better, o
 
 It is not a chat with a hosted model. It is a small design model with a fixed job:
 
-1. Read the brief for the scenario (card, form, list, pricing, empty state, dialog, stats, banner), the domain (billing, deploys, support, team, a component library, reading), the tone, and the density.
+1. Read the brief for the scenario (card, form, list, dashboard, pricing, empty state, dialog, stats, banner), the domain (billing, deploys, support, team, a component library, reading, projects), the tone, and the density.
 2. Honor constraints that are easy to say and easy for a generator to ignore: a single action, no marketing checkbox, a shorter title, no status badge.
 3. Write specimen copy for that domain. An overdue invoice is INV-2048 for Northwind Studio, due 12 Mar, $2,480. A deploy list has an author and a commit. The words are part of the design.
-4. Compose a tree of known elements: stack, text, button, field, badge, list row. The preview renders that tree. It does not evaluate generated source.
+4. Compose a tree of known elements: stack, text, button, field, badge, list row, or a project board with search, a status filter, and a list or grid. The preview renders that tree. It does not evaluate generated source.
 5. Emit the same tree as a React component.
 6. Critique the tree that was just built, and measure contrast on the color pairs that tree uses.
 

@@ -1,5 +1,8 @@
+"use client"
+
 import type { ReactNode } from "react"
 import type { AllowedTag, Node } from "@/lib/compose"
+import { ProjectBoard } from "@/components/studio/board"
 
 const TAGS = new Set<AllowedTag>([
   "div",
@@ -79,6 +82,8 @@ function Shell({
 
 export function PreviewNode({ node }: { node: Node }) {
   switch (node.kind) {
+    case "board":
+      return <ProjectBoard node={node} />
     case "text":
       return node.text
     case "skeleton":

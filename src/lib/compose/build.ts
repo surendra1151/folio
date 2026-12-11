@@ -63,6 +63,53 @@ function titleText(copy: Copy, flags: Flags) {
   return flags.shortTitle ? copy.shortTitle : copy.title
 }
 
+function collectionTitle(copy: Copy, flags: Flags) {
+  if (flags.shortTitle) return copy.shortTitle
+  const named: Partial<Record<Flags["domain"], string>> = {
+    billing: "Invoices",
+    deploy: "Deploys",
+    support: "Tickets",
+    team: "People",
+    design: "Components",
+    reading: "Reading",
+    projects: "Projects",
+  }
+  return named[flags.domain] ?? copy.shortTitle
+}
+
+const idleChip =
+  "inline-flex h-8 items-center rounded-full bg-white px-3 text-xs font-medium text-stone-700 ring-1 ring-stone-300"
+const activeChip = "inline-flex h-8 items-center rounded-full bg-stone-950 px-3 text-xs font-medium text-stone-50"
+
+function board(copy: Copy, flags: Flags, populated: boolean): Node {
+  return {
+    kind: "board",
+    className: `${surface(flags.density)} max-w-3xl`,
+    eyebrow: copy.eyebrow,
+    title: collectionTitle(copy, flags),
+    lede: `Search ${copy.domainLabel}, filter by status, and switch between a list and a grid.`,
+    primary: copy.primary,
+    primaryClass: buttonClass(flags.tone, flags.density, "primary"),
+    secondaryClass: buttonClass(flags.tone, flags.density, "secondary"),
+    searchLabel: "Search",
+    searchPlaceholder: `Search ${copy.domainLabel}`,
+    statuses: ["All", ...Array.from(new Set(copy.rows.map((row) => row.status)))],
+    inputClass: fieldInput,
+    idleChipClass: idleChip,
+    activeChipClass: activeChip,
+    projects: populated
+      ? copy.rows.map((row) => ({
+          name: row.title,
+          meta: row.meta,
+          status: row.status,
+          kind: row.kind,
+        }))
+      : [],
+    emptyTitle: copy.emptyTitle,
+    emptyBody: copy.emptyBody,
+  }
+}
+
 function headerBlock(copy: Copy, flags: Flags, withBadge: Node | null) {
   const identity = el("div", "min-w-0", [
     paragraph(eyebrow, copy.eyebrow),
@@ -76,7 +123,7 @@ function skeletons(lines: string[]): Node[] {
   return lines.map((className) => ({ kind: "skeleton" as const, className }))
 }
 
-function loadingShell(flags: Flags, label: string): Node {
+function loadingShell(flags: Flags, label: string, width = "max-w-md"): Node {
   return shell(flags, [
     paragraph("text-sm font-medium text-stone-700", "Loading"),
     paragraph("mt-1 text-sm text-stone-600", label),
@@ -86,16 +133,16 @@ function loadingShell(flags: Flags, label: string): Node {
       "mt-4 h-3 w-full animate-pulse rounded bg-stone-200",
       "mt-2 h-3 w-2/3 animate-pulse rounded bg-stone-200",
     ]),
-  ], "article", "max-w-md", { ariaBusy: true, ariaLabel: "Loading" })
+  ], "article", width, { ariaBusy: true, ariaLabel: "Loading" })
 }
 
-function errorShell(copy: Copy, flags: Flags): Node {
+function errorShell(copy: Copy, flags: Flags, width = "max-w-md"): Node {
   return shell(flags, [
     paragraph("text-[11px] font-medium uppercase tracking-[0.16em] text-rose-800", "Couldn't load"),
     heading(`${titleClass} ${titleSize(flags.density)} mt-1`, copy.errorTitle),
     paragraph(`${bodyClass} mt-2`, copy.errorBody),
     el("div", "mt-5", [button(flags, "primary", copy.errorAction)]),
-  ])
+  ], "article", width)
 }
 
 function emptyShell(copy: Copy, flags: Flags): Node {
@@ -265,6 +312,8 @@ function defaultView(copy: Copy, flags: Flags): Node {
       return form(copy, flags, false)
     case "list":
       return list(copy, flags)
+    case "dashboard":
+      return board(copy, flags, true)
     case "pricing":
       return pricing(copy, flags)
     case "empty":
@@ -281,6 +330,7 @@ function defaultView(copy: Copy, flags: Flags): Node {
 }
 
 function emptyView(copy: Copy, flags: Flags): Node {
+  if (flags.scenario === "dashboard") return board(copy, flags, false)
   if (flags.scenario === "form") return form(copy, flags, true)
   if (flags.scenario === "empty") {
     return shell(flags, [
@@ -295,11 +345,12 @@ function emptyView(copy: Copy, flags: Flags): Node {
 
 export function buildViews(copy: Copy, flags: Flags): Record<ViewName, Node> {
   const label = `${copy.domainLabel} is on its way`
+  const width = flags.scenario === "dashboard" ? "max-w-3xl" : "max-w-md"
   return {
     default: defaultView(copy, flags),
     empty: emptyView(copy, flags),
-    loading: loadingShell(flags, label.charAt(0).toUpperCase() + label.slice(1) + "."),
-    error: errorShell(copy, flags),
+    loading: loadingShell(flags, label.charAt(0).toUpperCase() + label.slice(1) + ".", width),
+    error: errorShell(copy, flags, width),
   }
 }
 
@@ -309,6 +360,7 @@ export function summaryFor(copy: Copy, flags: Flags) {
     card: "card",
     form: "form",
     list: "list",
+    dashboard: "dashboard",
     pricing: "pricing set",
     empty: "empty state",
     dialog: "dialog",
@@ -319,6 +371,8 @@ export function summaryFor(copy: Copy, flags: Flags) {
     ? flags.hideSecondary
       ? "There is no cancel."
       : "Cancel stays quieter than the destructive action."
+    : flags.scenario === "dashboard"
+      ? "Search, a status filter, and a list or grid of the same records."
     : flags.scenario === "empty"
       ? "The empty state offers one next step."
       : flags.hideSecondary

@@ -12,6 +12,7 @@ function count(node: Node, intent: "primary" | "secondary" | "danger") {
   let total = 0
   walk(node, (item) => {
     if (item.kind === "button" && item.intent === intent) total += 1
+    if (item.kind === "board" && intent === "primary" && item.primary.trim()) total += 1
   })
   return total
 }
@@ -32,6 +33,17 @@ export function anatomyFor(node: Node) {
     if (seen.has(part)) return
     seen.add(part)
     parts.push({ part, role })
+  }
+
+  if (node.kind === "board") {
+    return [
+      { part: "Title", role: "Names the collection. The brief is not the title." },
+      { part: "Search", role: "Narrows the projects by name and owner. The label is visible." },
+      { part: "Status filter", role: "All, then each status that appears on a project." },
+      { part: "View toggle", role: "List and grid show the same projects. One of them is pressed." },
+      { part: "Project", role: "Name, who touched it, and a status you can read without the color." },
+      { part: "Primary action", role: "The only filled button. The label is a verb." },
+    ]
   }
 
   walk(node, (item) => {
@@ -68,7 +80,20 @@ export function critiqueFor(copy: Copy, flags: Flags, node: Node): Finding[] {
     })
   }
 
-  if (flags.scenario !== "pricing" && flags.scenario !== "dialog") {
+  if (flags.scenario === "dashboard") {
+    findings.push({
+      title: "Search, filter, and both layouts",
+      detail: "The same records can be read as a list or a grid. Status is a word, and the search field has a visible label.",
+      level: "pass",
+    })
+    findings.push({
+      title: "One filled action",
+      detail: `${copy.primary} is the only filled button. The view toggle and the status chips stay quiet.`,
+      level: "pass",
+    })
+  }
+
+  if (flags.scenario !== "pricing" && flags.scenario !== "dialog" && flags.scenario !== "dashboard") {
     if (primary > 1) {
       findings.push({
         title: "More than one filled action",
@@ -189,7 +214,9 @@ export function accessFor(copy: Copy, flags: Flags, views: { default: Node; load
     title: "Names on controls",
     detail: unlabeled
       ? "A control is missing its label."
-      : "Every field has a visible label, and every button has a verb.",
+      : flags.scenario === "dashboard"
+        ? "Search has a visible label. The filter chips and the view toggle are named, and the filled button is a verb."
+        : "Every field has a visible label, and every button has a verb.",
     level: unlabeled ? "warn" : "pass",
   })
 

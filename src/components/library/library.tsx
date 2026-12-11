@@ -17,6 +17,7 @@ const filters: { id: Scenario | "all"; label: string }[] = [
   { id: "card", label: "Card" },
   { id: "form", label: "Form" },
   { id: "list", label: "List" },
+  { id: "dashboard", label: "Dashboard" },
   { id: "pricing", label: "Pricing" },
   { id: "empty", label: "Empty" },
   { id: "dialog", label: "Dialog" },

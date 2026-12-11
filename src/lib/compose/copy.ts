@@ -353,6 +353,55 @@ const reading: Copy = {
   bannerBody: "The note on secondary actions is still unmarked.",
 }
 
+const projects: Copy = {
+  domainLabel: "projects",
+  componentBase: "Projects",
+  eyebrow: "Workspace",
+  title: "Projects",
+  shortTitle: "Projects",
+  lede: "Search by name, filter by status, and read the same projects as a list or a grid.",
+  meta: "Four projects · Two active",
+  badge: "Active",
+  badgeKind: "good",
+  primary: "New project",
+  secondary: "Clear",
+  fields: [
+    { label: "Name", placeholder: "Project name", value: "Atlas rebrand" },
+    { label: "Owner", placeholder: "Who leads it", value: "Mira Chen" },
+    { label: "Status", placeholder: "Active", value: "Active" },
+  ],
+  checkLabel: "Email me when a project changes status",
+  rows: [
+    { initials: "AR", title: "Atlas rebrand", meta: "Mira Chen · Updated today", status: "Active", kind: "good" },
+    { initials: "HS", title: "Harbor site", meta: "Jonah Hale · Updated yesterday", status: "Draft", kind: "warn" },
+    { initials: "FN", title: "Field notes", meta: "Ada Lorne · Updated last week", status: "Archived", kind: "neutral" },
+    { initials: "SL", title: "Studio ledger", meta: "Noah Pell · Updated Monday", status: "Active", kind: "good" },
+  ],
+  plans: [
+    { name: "Bench", price: "$0", cadence: "per month", detail: "Enough to try the workflow.", features: ["3 projects", "List view"], featured: false },
+    { name: "Studio", price: "$16", cadence: "per month", detail: "The plan most teams actually pick.", features: ["Search", "Filters", "Grid"], featured: true },
+    { name: "House", price: "$40", cadence: "per month", detail: "When several groups share it.", features: ["Roles", "Audit", "Guests"], featured: false },
+  ],
+  stats: [
+    { label: "Active", value: "2", hint: "In progress" },
+    { label: "Draft", value: "1", hint: "Not shared" },
+    { label: "Archived", value: "1", hint: "Still on file" },
+  ],
+  emptyTitle: "No projects yet",
+  emptyBody: "Create a project and it shows up here, in the list and in the grid.",
+  emptyAction: "New project",
+  errorTitle: "Projects didn't load",
+  errorBody: "The workspace is still there. This board doesn't have the current list.",
+  errorAction: "Try again",
+  dialogEyebrow: "Project",
+  dialogTitle: "Archive this project?",
+  dialogBody: "It leaves the active list and stays available under Archived.",
+  confirm: "Archive project",
+  cancel: "Keep it active",
+  bannerTitle: "Harbor site is still a draft",
+  bannerBody: "Jonah hasn't shared it. The grid and the list both show that status.",
+}
+
 function generic(subject: string): Copy {
   const short = subject.split(" ").slice(0, 2).join(" ")
   return {
@@ -411,6 +460,7 @@ const PACKS: Record<Exclude<DomainId, "generic">, Copy> = {
   team,
   design,
   reading,
+  projects,
 }
 
 export function copyFor(domain: DomainId, prompt: string) {
@@ -423,6 +473,7 @@ export function componentName(base: string, scenario: Scenario) {
     card: "Card",
     form: "Form",
     list: "List",
+    dashboard: "Dashboard",
     pricing: "Plans",
     empty: "Empty",
     dialog: "Dialog",

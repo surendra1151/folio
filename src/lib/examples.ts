@@ -5,6 +5,11 @@ export const examples = [
       "Quiet billing card for an overdue invoice. Show the amount, the due date, and a single pay action.",
   },
   {
+    label: "Project dashboard",
+    prompt:
+      "Dashboard of projects with search, a status filter, and both a list view and a grid view.",
+  },
+  {
     label: "Deploy list",
     prompt:
       "Dense deploy list for a frontend service: environment, commit, status, and who shipped it.",

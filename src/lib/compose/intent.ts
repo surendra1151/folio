@@ -1,6 +1,11 @@
 import type { Density, DomainId, Flags, Scenario, Tone } from "./types"
 
 const SCENARIOS: { scenario: Scenario; pattern: RegExp }[] = [
+  {
+    scenario: "dashboard",
+    pattern:
+      /\bdashboard\b|\b(list|table)\s+views?\b.*\bgrid\s+views?\b|\bgrid\s+views?\b.*\b(list|table)\s+views?\b/i,
+  },
   { scenario: "dialog", pattern: /\b(dialog|modal|confirm|confirmation|discard|delete)\b/i },
   { scenario: "empty", pattern: /\b(empty state|zero state|nothing here|no saved|no results)\b/i },
   { scenario: "pricing", pattern: /\b(pricing|prices|tiers|tier|plans)\b/i },
@@ -18,12 +23,19 @@ const DOMAINS: { domain: DomainId; pattern: RegExp }[] = [
   { domain: "team", pattern: /\b(member|members|teammate|invite|seat|colleague)\b/i },
   { domain: "design", pattern: /\b(component|components|facet|facets|token|critique|library)\b/i },
   { domain: "reading", pattern: /\b(article|articles|bookmark|bookmarks|essay|reading)\b/i },
+  { domain: "projects", pattern: /\bprojects?\b/i },
 ]
 
 const STOP = new Set([
   "a", "an", "the", "for", "with", "and", "or", "to", "of", "on", "in", "into",
   "from", "that", "this", "show", "include", "please", "using", "use", "its",
   "it", "be", "is", "are", "make", "me", "my", "our", "before", "after", "once",
+  "create", "creating", "build", "building", "design", "designing", "render",
+  "rendering", "view", "views", "functionality", "should", "have", "has",
+  "feature", "features", "need", "needs", "want", "wants", "both", "also",
+  "where", "when", "which", "can", "could", "would", "each", "every", "their",
+  "your", "just", "only", "new", "add", "added", "search", "filter", "filters",
+  "filtering", "grid",
 ])
 
 function lastMatch<T>(text: string, rules: { value: T; pattern: RegExp }[]) {
@@ -72,7 +84,7 @@ export function subjectFrom(prompt: string) {
       if (DOMAINS.some((rule) => rule.pattern.test(lower))) return false
       return !/^(quiet|quieter|calm|dense|denser|compact|warm|confident|single)$/i.test(lower)
     })
-  const subject = titleCase(words.slice(0, 4).join(" "))
+  const subject = titleCase(words.slice(0, 3).join(" "))
   return subject || "Workspace"
 }
 

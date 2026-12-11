@@ -7,6 +7,7 @@ const SCENARIOS = new Set<Flags["scenario"]>([
   "card",
   "form",
   "list",
+  "dashboard",
   "pricing",
   "empty",
   "dialog",
@@ -20,6 +21,7 @@ const DOMAINS = new Set<Flags["domain"]>([
   "team",
   "design",
   "reading",
+  "projects",
   "generic",
 ])
 

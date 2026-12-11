@@ -2,6 +2,7 @@ export type Scenario =
   | "card"
   | "form"
   | "list"
+  | "dashboard"
   | "pricing"
   | "empty"
   | "dialog"
@@ -19,6 +20,7 @@ export type DomainId =
   | "team"
   | "design"
   | "reading"
+  | "projects"
   | "generic"
 
 export type ButtonIntent = "primary" | "secondary" | "danger"
@@ -63,6 +65,25 @@ export type Node =
   | { kind: "badge"; className: string; text: string }
   | { kind: "skeleton"; className: string }
   | { kind: "avatar"; className: string; initials: string }
+  | {
+      kind: "board"
+      className: string
+      eyebrow: string
+      title: string
+      lede: string
+      primary: string
+      primaryClass: string
+      secondaryClass: string
+      searchLabel: string
+      searchPlaceholder: string
+      statuses: string[]
+      inputClass: string
+      idleChipClass: string
+      activeChipClass: string
+      projects: { name: string; meta: string; status: string; kind: BadgeKind }[]
+      emptyTitle: string
+      emptyBody: string
+    }
 
 export type Flags = {
   scenario: Scenario
