@@ -87,7 +87,9 @@ function board(copy: Copy, flags: Flags, populated: boolean): Node {
     className: `${surface(flags.density)} max-w-3xl`,
     eyebrow: copy.eyebrow,
     title: collectionTitle(copy, flags),
-    lede: `Search ${copy.domainLabel}, filter by status, and switch between a list and a grid.`,
+    lede: flags.cards
+      ? `Each record is a card${flags.imagePlaceholder ? " with an image placeholder" : ""}. Search and the status filter stay.`
+      : `Search ${copy.domainLabel}, filter by status, and switch between a list and a grid.`,
     primary: copy.primary,
     primaryClass: buttonClass(flags.tone, flags.density, "primary"),
     secondaryClass: buttonClass(flags.tone, flags.density, "secondary"),
@@ -107,6 +109,8 @@ function board(copy: Copy, flags: Flags, populated: boolean): Node {
       : [],
     emptyTitle: copy.emptyTitle,
     emptyBody: copy.emptyBody,
+    initialLayout: flags.cards ? "grid" : "list",
+    imagePlaceholder: flags.imagePlaceholder,
   }
 }
 
@@ -372,7 +376,9 @@ export function summaryFor(copy: Copy, flags: Flags) {
       ? "There is no cancel."
       : "Cancel stays quieter than the destructive action."
     : flags.scenario === "dashboard"
-      ? "Search, a status filter, and a list or grid of the same records."
+      ? flags.cards
+        ? `Each record is a card${flags.imagePlaceholder ? " with an image placeholder" : ""}. Search and the status filter stay.`
+        : "Search, a status filter, and a list or grid of the same records."
     : flags.scenario === "empty"
       ? "The empty state offers one next step."
       : flags.hideSecondary

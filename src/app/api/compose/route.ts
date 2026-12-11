@@ -46,6 +46,8 @@ function readPrevious(value: unknown): Flags | undefined {
     shortTitle: record.shortTitle === true,
     hideMarketing: record.hideMarketing === true,
     hideBadge: record.hideBadge === true,
+    cards: record.cards === true,
+    imagePlaceholder: record.imagePlaceholder === true,
   }
 }
 

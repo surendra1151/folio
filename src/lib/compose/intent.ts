@@ -56,6 +56,29 @@ export function detectScenario(text: string): Scenario | undefined {
   return undefined
 }
 
+function asCards(text: string) {
+  return /\b(?:as|into|to)\s+(?:a\s+)?cards?\b/i.test(text)
+}
+
+function asList(text: string) {
+  if (asCards(text)) return false
+  return /\b(?:as|into|to)\s+(?:a\s+)?list\b|\b(?:make|turn|change|convert)\b[^.]{0,32}\b(?:a|the)\s+list\b/i.test(text)
+}
+
+function resolveScenario(source: string, previous?: Flags): Scenario {
+  const detected = detectScenario(source)
+  if (!previous) {
+    if (asCards(source) && /\b(list|projects?|records?|items?)\b/i.test(source)) return "dashboard"
+    return detected ?? "card"
+  }
+  if (asCards(source) && (previous.scenario === "dashboard" || previous.scenario === "list")) {
+    return "dashboard"
+  }
+  if (asList(source)) return "list"
+  if (detected === "list" && previous.scenario === "dashboard") return "dashboard"
+  return detected ?? previous.scenario
+}
+
 export function detectDomain(text: string): DomainId | undefined {
   for (const rule of DOMAINS) {
     if (rule.pattern.test(text)) return rule.domain
@@ -106,7 +129,7 @@ export function readFlags(input: {
   const revising = input.mode === "revise" && input.previous
   const source = revising ? instruction : input.prompt
 
-  const scenario = detectScenario(source) ?? (revising ? input.previous!.scenario : "card")
+  const scenario = resolveScenario(source, revising ? input.previous : undefined)
   const domain = detectDomain(source) ?? (revising ? input.previous!.domain : "generic")
 
   const tone =
@@ -152,6 +175,13 @@ export function readFlags(input: {
       /\b(drop|remove|hide) the (?:status )?badge\b/i,
       /\b(add|bring back) the (?:status )?badge\b/i,
     ),
+    cards: asList(source) ? false : asCards(source) ? true : (previous?.cards ?? false),
+    imagePlaceholder: applyBool(
+      previous?.imagePlaceholder ?? false,
+      source,
+      /\b(image|photo|picture|thumbnail)\b/i,
+      /\b(remove|drop|hide) the (?:image|photo|picture|thumbnail)\b/i,
+    ),
   }
 }
 
@@ -168,6 +198,10 @@ export function revisionNote(previous: Flags | undefined, next: Flags) {
   if (!previous.shortTitle && next.shortTitle) changes.push("shortened the title")
   if (!previous.hideMarketing && next.hideMarketing) changes.push("removed the marketing checkbox")
   if (!previous.hideBadge && next.hideBadge) changes.push("removed the status badge")
+  if (!previous.cards && next.cards) changes.push("showed each record as a card")
+  if (previous.cards && !next.cards) changes.push("returned the records to rows")
+  if (!previous.imagePlaceholder && next.imagePlaceholder) changes.push("added an image placeholder")
+  if (previous.imagePlaceholder && !next.imagePlaceholder) changes.push("removed the image placeholder")
   if (!changes.length) changes.push("kept the structure and read the brief again")
   const sentence = changes.join(", ")
   return sentence.charAt(0).toUpperCase() + sentence.slice(1) + "."

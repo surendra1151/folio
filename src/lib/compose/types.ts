@@ -83,6 +83,8 @@ export type Node =
       projects: { name: string; meta: string; status: string; kind: BadgeKind }[]
       emptyTitle: string
       emptyBody: string
+      initialLayout: "list" | "grid"
+      imagePlaceholder: boolean
     }
 
 export type Flags = {
@@ -94,6 +96,8 @@ export type Flags = {
   shortTitle: boolean
   hideMarketing: boolean
   hideBadge: boolean
+  cards: boolean
+  imagePlaceholder: boolean
 }
 
 export type Finding = {

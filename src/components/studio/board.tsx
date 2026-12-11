@@ -9,7 +9,7 @@ type BoardNode = Extract<Node, { kind: "board" }>
 export function ProjectBoard({ node }: { node: BoardNode }) {
   const [query, setQuery] = useState("")
   const [status, setStatus] = useState("All")
-  const [layout, setLayout] = useState<"list" | "grid">("list")
+  const [layout, setLayout] = useState<"list" | "grid">(node.initialLayout)
 
   const statuses = node.statuses.length ? node.statuses : ["All"]
 
@@ -107,6 +107,15 @@ export function ProjectBoard({ node }: { node: BoardNode }) {
         <ul className="mt-2 divide-y divide-stone-200">
           {shown.map((project) => (
             <li key={`${project.name}-${project.status}`} className="flex min-w-0 items-center gap-3 py-3">
+              {node.imagePlaceholder ? (
+                <div
+                  role="img"
+                  aria-label="Image placeholder"
+                  className="grid h-12 w-16 shrink-0 place-items-center rounded-md bg-stone-200 text-[11px] font-medium text-stone-600"
+                >
+                  Image
+                </div>
+              ) : null}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-stone-950">{project.name}</p>
                 <p className="truncate text-sm text-stone-600">{project.meta}</p>
@@ -118,12 +127,23 @@ export function ProjectBoard({ node }: { node: BoardNode }) {
       ) : (
         <ul className="mt-4 grid grid-cols-1 gap-3 @min-[520px]:grid-cols-2">
           {shown.map((project) => (
-            <li key={`${project.name}-${project.status}`} className="min-w-0 rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-              <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 font-medium text-stone-950">{project.name}</p>
-                <span className={badgeClass(project.kind)}>{project.status}</span>
+            <li key={`${project.name}-${project.status}`} className="min-w-0 overflow-hidden rounded-xl bg-stone-50 ring-1 ring-stone-200">
+              {node.imagePlaceholder ? (
+                <div
+                  role="img"
+                  aria-label="Image placeholder"
+                  className="grid aspect-[16/10] place-items-center bg-stone-200 text-xs font-medium text-stone-600"
+                >
+                  Image
+                </div>
+              ) : null}
+              <div className="p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="min-w-0 font-medium text-stone-950">{project.name}</p>
+                  <span className={badgeClass(project.kind)}>{project.status}</span>
+                </div>
+                <p className="mt-1 text-sm text-stone-600">{project.meta}</p>
               </div>
-              <p className="mt-1 text-sm text-stone-600">{project.meta}</p>
             </li>
           ))}
         </ul>

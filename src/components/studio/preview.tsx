@@ -83,7 +83,12 @@ function Shell({
 export function PreviewNode({ node }: { node: Node }) {
   switch (node.kind) {
     case "board":
-      return <ProjectBoard node={node} />
+      return (
+        <ProjectBoard
+          key={`${node.initialLayout}-${node.imagePlaceholder}-${node.projects.length}`}
+          node={node}
+        />
+      )
     case "text":
       return node.text
     case "skeleton":

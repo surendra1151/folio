@@ -387,7 +387,7 @@ function StudioSession({ piece }: { piece: Piece }) {
               )}
             >
               {tree ? (
-                <PreviewNode node={tree} />
+                <PreviewNode key={`${facet?.id ?? "empty"}-${view}`} node={tree} />
               ) : (
                 <div className="mx-auto max-w-md rounded-2xl bg-card px-6 py-10 text-center ring-1 ring-stone-900/10">
                   <p className="font-[family-name:var(--font-fraunces)] text-3xl italic tracking-tight">

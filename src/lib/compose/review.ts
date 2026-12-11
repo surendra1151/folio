@@ -36,7 +36,7 @@ export function anatomyFor(node: Node) {
   }
 
   if (node.kind === "board") {
-    return [
+    const parts = [
       { part: "Title", role: "Names the collection. The brief is not the title." },
       { part: "Search", role: "Narrows the projects by name and owner. The label is visible." },
       { part: "Status filter", role: "All, then each status that appears on a project." },
@@ -44,6 +44,13 @@ export function anatomyFor(node: Node) {
       { part: "Project", role: "Name, who touched it, and a status you can read without the color." },
       { part: "Primary action", role: "The only filled button. The label is a verb." },
     ]
+    if (node.imagePlaceholder) {
+      parts.splice(4, 0, {
+        part: "Image",
+        role: "A labeled placeholder. It is not a blank box with no name.",
+      })
+    }
+    return parts
   }
 
   walk(node, (item) => {
@@ -83,7 +90,9 @@ export function critiqueFor(copy: Copy, flags: Flags, node: Node): Finding[] {
   if (flags.scenario === "dashboard") {
     findings.push({
       title: "Search, filter, and both layouts",
-      detail: "The same records can be read as a list or a grid. Status is a word, and the search field has a visible label.",
+      detail: flags.cards
+        ? `The records open as cards${flags.imagePlaceholder ? ", each with a labeled image placeholder" : ""}. Search, status, and the list view are still there.`
+        : "The same records can be read as a list or a grid. Status is a word, and the search field has a visible label.",
       level: "pass",
     })
     findings.push({
