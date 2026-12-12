@@ -16,15 +16,25 @@ A page is a contract too: a description and regions. Each region names a compone
 
 The description is kept verbatim. The contract is the structure. Together they are what “the same interface” means. A React file is not the record.
 
+## Accounts
+
+You sign in on the Folio page. The session is an httpOnly cookie. Every system belongs to that account, and every read or write is limited to it.
+
+MCP does not have its own login form. On the account page you create a token URL, shown once:
+
+`http://127.0.0.1:3848/mcp/t/<token>`
+
+Cursor or Claude uses that URL. FastAPI resolves the token to the same account. A call with no token, or a revoked token, is refused. Creating a new URL revokes the previous one. Logging out of the browser ends the site session and leaves the token until you revoke it.
+
 ## How an agent uses it
 
-FastAPI is the store. MCP is the only door into that store for a coding tool.
+FastAPI is the store. The token URL is the only door into that store for a coding tool.
 
-The server speaks MCP over HTTP at `/mcp`. The tools list systems, read one system with its tokens, list and read components and pages, and save or delete them. A change made in Cursor or Claude is the same write Folio makes in the browser. The next session, in either place, sees it.
+The tools list systems, read one system with its tokens, list and read components and pages, and save or delete them. A change made in Cursor or Claude is the same write Folio makes in the browser, for that account.
 
-There is no installable component package. There is no skill that embeds the catalog. The context the agent uses is the MCP response for the version of the record it just asked for.
+There is no installable component package. There is no skill that embeds the catalog. The context the agent uses is the MCP response for the record it just asked for.
 
-Folio, the web app, is another client of the same store. It is where you create a system, choose the library and the styling template, and edit a component or a page by hand.
+Folio, the web app, is another client of the same store. It is where you sign in, create a system, choose the library and the styling template, and edit a component or a page by hand.
 
 ## What this is not
 
@@ -36,12 +46,12 @@ It is not a place that emits a component library for the next app to import. The
 
 - The catalog API and the MCP server are Python, FastAPI, SQLite.
 - The browser client is Next.js. It calls the API on the same origin. The API refuses a state-changing request whose `Sec-Fetch-Site` is anything other than `same-origin` or `none`.
-- MCP is served by FastAPI on loopback, for the coding tool on this machine. It is the intended external writer. The browser does not talk to it.
+- MCP is served by FastAPI on loopback. The browser does not call it. A coding tool calls the token URL created after login.
 
 ## A session
 
 1. Create a system. Choose shadcn and Tailwind, or another library and another styling template.
 2. Save a component. Name it, describe it, list its parts, variants, and states.
 3. Save a page. Name the regions and which component each region uses.
-4. Point Cursor or Claude at `http://127.0.0.1:3848/mcp`.
-5. In the next application, the agent calls the MCP tools, reuses the component or the page, and can update the contract when the system changes.
+4. On the account page, create a token URL and put it in Cursor or Claude.
+5. In the next application, the agent calls the MCP tools as you, reuses the component or the page, and can update the contract when the system changes.

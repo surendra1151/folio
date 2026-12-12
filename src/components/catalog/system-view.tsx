@@ -9,15 +9,6 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { api, labelFor, libraries, styling, type RecordItem, type System, type Tokens } from "@/lib/catalog"
 
-const mcpConfig = `{
-  "mcpServers": {
-    "folio": {
-      "type": "http",
-      "url": "http://127.0.0.1:3848/mcp"
-    }
-  }
-}`
-
 export function SystemView({ id }: { id: string }) {
   const router = useRouter()
   const [system, setSystem] = useState<System | null>(null)
@@ -115,9 +106,9 @@ export function SystemView({ id }: { id: string }) {
         <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:p-5">
           <h2 className="text-sm font-medium">Connect from Cursor or Claude</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Add this MCP server. The tools list, read, save, and delete systems, components, and pages. A change there is the same record you see here.
+            The token URL on your account signs the tool in as you. It can list, read, save, and delete only your systems, components, and pages.
           </p>
-          <pre className="overflow-auto rounded-lg bg-stone-950 p-3 text-xs leading-relaxed text-stone-100">{mcpConfig}</pre>
+          <Link href="/account" className="text-sm underline">Create a token URL</Link>
         </section>
 
         <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:p-5">

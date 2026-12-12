@@ -96,20 +96,20 @@ def text_result(payload: Any) -> dict:
     return {"content": [{"type": "text", "text": json.dumps(payload, indent=2)}]}
 
 
-def call_tool(name: str, arguments: dict) -> dict:
+def call_tool(name: str, arguments: dict, user_id: str) -> dict:
     arguments = arguments or {}
     if name == "list_systems":
-        return text_result(store.list_systems())
+        return text_result(store.list_systems(user_id))
     if name == "get_system":
         system = None
         if arguments.get("systemId"):
-            system = store.get_system(str(arguments["systemId"]))
+            system = store.get_system(str(arguments["systemId"]), user_id)
         elif arguments.get("name"):
-            system = store.find_system_by_name(str(arguments["name"]))
+            system = store.find_system_by_name(str(arguments["name"]), user_id)
         if not system:
             return text_result({"error": "No system with that id or name."})
         system = dict(system)
-        system["records"] = store.list_records(system["id"])
+        system["records"] = store.list_records(system["id"], user_id)
         return text_result(system)
     if name == "save_system":
         title = str(arguments.get("name") or "").strip()
@@ -117,7 +117,7 @@ def call_tool(name: str, arguments: dict) -> dict:
             return text_result({"error": "A system needs a name."})
         library = arguments.get("library") if arguments.get("library") in store.LIBRARIES else "shadcn"
         styling = arguments.get("styling") if arguments.get("styling") in store.STYLING else "tailwind"
-        existing = store.get_system(str(arguments["systemId"])) if arguments.get("systemId") else store.find_system_by_name(title)
+        existing = store.get_system(str(arguments["systemId"]), user_id) if arguments.get("systemId") else store.find_system_by_name(title, user_id)
         if existing:
             patch: dict[str, Any] = {"name": title}
             if "library" in arguments:
@@ -129,20 +129,20 @@ def call_tool(name: str, arguments: dict) -> dict:
                 if isinstance(arguments["tokens"], dict):
                     merged.update(arguments["tokens"])
                 patch["tokens"] = merged
-            saved = store.update_system(existing["id"], patch)
+            saved = store.update_system(existing["id"], user_id, patch)
         else:
-            saved = store.create_system(title, library, styling)
+            saved = store.create_system(user_id, title, library, styling)
             if isinstance(arguments.get("tokens"), dict):
-                saved = store.update_system(saved["id"], {"tokens": arguments["tokens"]})
+                saved = store.update_system(saved["id"], user_id, {"tokens": arguments["tokens"]})
         return text_result(saved)
     if name == "list_records":
         kind = arguments.get("kind")
-        return text_result(store.list_records(str(arguments.get("systemId") or ""), kind if kind in ("component", "page") else None))
+        return text_result(store.list_records(str(arguments.get("systemId") or ""), user_id, kind if kind in ("component", "page") else None))
     if name == "get_record":
-        record = store.get_record(str(arguments.get("recordId") or ""))
+        record = store.get_record(str(arguments.get("recordId") or ""), user_id)
         if not record:
             return text_result({"error": "No record with that id."})
-        system = store.get_system(record["systemId"])
+        system = store.get_system(record["systemId"], user_id)
         return text_result({"record": record, "system": system})
     if name == "save_record":
         kind = arguments.get("kind")
@@ -152,6 +152,7 @@ def call_tool(name: str, arguments: dict) -> dict:
         if kind not in ("component", "page") or not title or not description:
             return text_result({"error": "kind, name, and description are required."})
         saved = store.save_record(
+            user_id,
             system_id,
             kind,
             title,
@@ -163,15 +164,15 @@ def call_tool(name: str, arguments: dict) -> dict:
             return text_result({"error": "No system with that id."})
         return text_result(saved)
     if name == "delete_record":
-        removed = store.delete_record(str(arguments.get("recordId") or ""))
+        removed = store.delete_record(str(arguments.get("recordId") or ""), user_id)
         return text_result({"deleted": removed})
     if name == "delete_system":
-        removed = store.delete_system(str(arguments.get("systemId") or ""))
+        removed = store.delete_system(str(arguments.get("systemId") or ""), user_id)
         return text_result({"deleted": removed})
     return text_result({"error": f"Unknown tool {name}."})
 
 
-def handle(message: dict) -> dict | None:
+def handle(message: dict, user_id: str) -> dict | None:
     method = message.get("method")
     request_id = message.get("id")
     if method in ("notifications/initialized", "notifications/cancelled"):
@@ -194,7 +195,7 @@ def handle(message: dict) -> dict | None:
         return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": TOOLS}}
     if method == "tools/call":
         params = message.get("params") or {}
-        result = call_tool(str(params.get("name") or ""), params.get("arguments") or {})
+        result = call_tool(str(params.get("name") or ""), params.get("arguments") or {}, user_id)
         return {"jsonrpc": "2.0", "id": request_id, "result": result}
     return {
         "jsonrpc": "2.0",

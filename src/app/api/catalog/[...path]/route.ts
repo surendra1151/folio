@@ -11,15 +11,18 @@ async function forward(request: Request, path: string[]) {
   const contentType = request.headers.get("content-type")
   if (contentType) headers.set("content-type", contentType)
   if (site) headers.set("sec-fetch-site", site)
+  const cookie = request.headers.get("cookie")
+  if (cookie) headers.set("cookie", cookie)
   const response = await fetch(target, {
     method: request.method,
     headers,
     body: request.method === "GET" || request.method === "HEAD" ? undefined : await request.text(),
   })
-  return new Response(await response.text(), {
-    status: response.status,
-    headers: { "content-type": response.headers.get("content-type") ?? "application/json" },
-  })
+  const outbound = new Headers({ "content-type": response.headers.get("content-type") ?? "application/json" })
+  for (const setCookie of response.headers.getSetCookie()) {
+    outbound.append("set-cookie", setCookie)
+  }
+  return new Response(await response.text(), { status: response.status, headers: outbound })
 }
 
 export async function GET(request: Request, context: RouteContext<"/api/catalog/[...path]">) {

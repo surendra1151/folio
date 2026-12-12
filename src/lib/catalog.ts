@@ -59,9 +59,12 @@ export function labelFor(options: readonly { id: string; label: string }[], id: 
   return options.find((item) => item.id === id)?.label ?? id
 }
 
+export type Account = { id: string; email: string }
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
+    credentials: "same-origin",
     headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
   })
   const body = await response.json().catch(() => ({}))
@@ -73,6 +76,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  me: () => request<Account>("/api/catalog/auth/me"),
+  register: (email: string, password: string) =>
+    request<Account>("/api/catalog/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string) =>
+    request<Account>("/api/catalog/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  logout: () => request<{ ok: boolean }>("/api/catalog/auth/logout", { method: "POST", body: "{}" }),
+  tokenStatus: () => request<{ active: boolean; createdAt: string | null }>("/api/catalog/auth/token"),
+  issueToken: () => request<{ url: string }>("/api/catalog/auth/token", { method: "POST", body: "{}" }),
+  revokeToken: () => request<{ active: boolean }>("/api/catalog/auth/token", { method: "DELETE" }),
   systems: () => request<System[]>("/api/catalog/systems"),
   system: (id: string) => request<System>(`/api/catalog/systems/${id}`),
   createSystem: (input: { name: string; library: string; styling: string }) =>

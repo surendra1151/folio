@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { api, labelFor, libraries, styling, type System } from "@/lib/catalog"
@@ -17,11 +17,15 @@ export function CatalogHome() {
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    api.systems().then(setSystems).catch(() => {
+    api.systems().then(setSystems).catch((cause) => {
+      if (cause instanceof Error && cause.message === "Sign in.") {
+        router.replace("/login")
+        return
+      }
       setSystems([])
       setError("The catalog API is not running.")
     })
-  }, [])
+  }, [router])
 
   async function create(event: React.FormEvent) {
     event.preventDefault()
@@ -43,7 +47,19 @@ export function CatalogHome() {
           <p className="font-[family-name:var(--font-fraunces)] text-2xl italic leading-none tracking-tight">Folio</p>
           <p className="hidden text-sm text-muted-foreground sm:block">Design catalog</p>
         </div>
-        <Badge variant="outline">MCP</Badge>
+        <div className="flex items-center gap-2">
+          <Link href="/account" className="text-sm text-muted-foreground">Account</Link>
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              void api.logout().then(() => router.push("/login"))
+            }}
+          >
+            Log out
+          </Button>
+        </div>
       </header>
       <main className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-8 sm:px-6">
         <section className="grid gap-3">
