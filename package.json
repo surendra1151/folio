@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -H 127.0.0.1 -p 3847",
+    "dev": "bash scripts/dev.sh",
+    "dev:web": "next dev -H 127.0.0.1 -p 3847",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "test:browser": "node tests/production-pass.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -27,7 +27,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "puppeteer-core": "^26.1.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

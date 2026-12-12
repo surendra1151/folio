@@ -1,5 +1,5 @@
-import { Library } from "@/components/library/library";
+import { CatalogHome } from "@/components/catalog/home"
 
 export default function Page() {
-  return <Library />;
+  return <CatalogHome />
 }
