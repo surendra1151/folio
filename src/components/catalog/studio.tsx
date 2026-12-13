@@ -50,8 +50,11 @@ export function Studio() {
     const example = examples.find((item) => item.id === exampleId)
     if (!example) return
     let active = true
-    setStatus("designing")
-    setError("")
+    queueMicrotask(() => {
+      if (!active) return
+      setStatus("designing")
+      setError("")
+    })
     api.design(example.prompt).then((next) => {
       if (!active) return
       setPrompt(example.prompt)
