@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { api, labelFor, libraries, styling, type System } from "@/lib/catalog"
+import { examples } from "@/lib/examples"
 
 export function CatalogHome() {
   const router = useRouter()
@@ -64,11 +65,19 @@ export function CatalogHome() {
       <main className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-8 sm:px-6">
         <section className="grid gap-3">
           <h1 className="font-[family-name:var(--font-fraunces)] text-4xl italic tracking-tight sm:text-5xl">
-            Save the system once.
+            Design it, then keep it.
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            A system holds the library, the styling template, the tokens, and every component and page you want an agent to reuse. Cursor and Claude reach it through MCP. They can read it and they can update it.
+            Describe a dropdown, an input, a card, or a page. Folio draws it from that brief. Save it into a design system, and ask Cursor for that same system or component. One token covers the whole account.
           </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" onClick={() => router.push("/design")}>Design</Button>
+            {examples.map((example) => (
+              <Button key={example.id} type="button" size="xs" variant="outline" onClick={() => router.push(`/design?example=${example.id}`)}>
+                {example.label}
+              </Button>
+            ))}
+          </div>
         </section>
 
         <section className="grid gap-4 rounded-2xl border bg-card p-4 sm:p-5">

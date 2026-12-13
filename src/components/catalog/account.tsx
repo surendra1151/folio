@@ -66,7 +66,7 @@ export function Account() {
         <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:p-5">
           <h2 className="text-sm font-medium">MCP token URL</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Create a URL and put it in Cursor or Claude. It signs those tools in as {email || "you"}. A new URL replaces the previous one. The secret is shown once.
+            One URL for this Folio account. It is not a token per design system. Cursor or Claude signs in as {email || "you"}, then you name the system, the component, or the page. A new URL replaces the previous one. The secret is shown once.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => void connect()}>{active ? "Replace token URL" : "Create token URL"}</Button>

@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from . import store
+from . import design, store
 
 PROTOCOL = "2025-03-26"
 
@@ -24,7 +24,7 @@ def tool(name: str, description: str, properties: dict, required: list[str]) -> 
 TOOLS = [
     tool(
         "list_systems",
-        "List the design systems saved in Folio. Call this before inventing a component or a page.",
+        "List the design systems in this Folio account. The token is the account, not one system. Pick a system here, then a component or a page.",
         {},
         [],
     ),
@@ -60,7 +60,7 @@ TOOLS = [
     ),
     tool(
         "get_record",
-        "Read one component or page, including the system it belongs to. Prefer this before writing UI that should match a saved contract.",
+        "Read one component or page the user asked for, including the system it belongs to. Use this when they name a dropdown, a card, a page, or any other saved record.",
         {"recordId": {"type": "string"}},
         ["recordId"],
     ),
@@ -76,6 +76,15 @@ TOOLS = [
             "contract": {"type": "object"},
         },
         ["systemId", "kind", "name", "description"],
+    ),
+    tool(
+        "design",
+        "Design a component or a page from a brief. The brief is kept verbatim. Named buttons, fields, and options stay in the contract. This does not save. Save it with save_record into the system the user chose.",
+        {
+            "brief": {"type": "string", "description": "What to design, in the user's words."},
+            "instruction": {"type": "string", "description": "A revision, such as adding a field. Optional."},
+        },
+        ["brief"],
     ),
     tool(
         "delete_record",
@@ -98,6 +107,12 @@ def text_result(payload: Any) -> dict:
 
 def call_tool(name: str, arguments: dict, user_id: str) -> dict:
     arguments = arguments or {}
+    if name == "design":
+        brief = str(arguments.get("brief") or "").strip()
+        try:
+            return text_result(design.design(brief, str(arguments.get("instruction") or "")))
+        except ValueError as error:
+            return text_result({"error": str(error)})
     if name == "list_systems":
         return text_result(store.list_systems(user_id))
     if name == "get_system":

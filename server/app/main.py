@@ -4,7 +4,7 @@ import re
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
-from . import mcp, store
+from . import design, mcp, store
 
 app = FastAPI(title="Folio catalog")
 store.init()
@@ -125,6 +125,21 @@ async def revoke_token(request: Request) -> dict:
     user = current_user(request)
     store.revoke_mcp_token(user["id"])
     return {"active": False}
+
+
+@app.post("/design")
+async def design_brief(request: Request) -> dict:
+    refuse_cross_site(request)
+    current_user(request)
+    body = await request.json()
+    brief = require_text(body.get("brief"), "brief", 4000)
+    instruction = str(body.get("instruction") or "").strip()
+    if len(instruction) > 4000:
+        raise HTTPException(status_code=400, detail="instruction is too long.")
+    try:
+        return design.design(brief, instruction)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @app.get("/systems")

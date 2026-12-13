@@ -106,9 +106,12 @@ export function SystemView({ id }: { id: string }) {
         <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:p-5">
           <h2 className="text-sm font-medium">Connect from Cursor or Claude</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            The token URL on your account signs the tool in as you. It can list, read, save, and delete only your systems, components, and pages.
+            The account token reaches every system you own. In Cursor, name {system.name} or one of its components. The tool reads that record and can update it.
           </p>
-          <Link href="/account" className="text-sm underline">Create a token URL</Link>
+          <div className="flex flex-wrap gap-4">
+            <Link href={`/design?system=${system.id}`} className="text-sm underline">Design into this system</Link>
+            <Link href="/account" className="text-sm underline">Create a token URL</Link>
+          </div>
         </section>
 
         <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:p-5">

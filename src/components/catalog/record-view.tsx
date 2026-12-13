@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { api, type Contract, type RecordItem } from "@/lib/catalog"
+import { SceneView } from "@/components/catalog/scene"
+import { api, type Contract, type RecordItem, type Tokens } from "@/lib/catalog"
 
 const empty: Contract = { parts: [], variants: ["default"], states: ["default"], regions: [] }
 
@@ -19,6 +20,7 @@ export function RecordView({ id, recordId }: { id: string; recordId: string }) {
   const [contract, setContract] = useState<Contract>(empty)
   const [error, setError] = useState("")
   const [saved, setSaved] = useState(false)
+  const [tokens, setTokens] = useState<Tokens | null>(null)
 
   useEffect(() => {
     api.record(recordId).then((next) => {
@@ -27,7 +29,8 @@ export function RecordView({ id, recordId }: { id: string; recordId: string }) {
       setDescription(next.description)
       setContract({ ...empty, ...next.contract })
     }).catch(() => setMissing(true))
-  }, [recordId])
+    api.system(id).then((system) => setTokens(system.tokens)).catch(() => undefined)
+  }, [recordId, id])
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
@@ -76,6 +79,7 @@ export function RecordView({ id, recordId }: { id: string; recordId: string }) {
           <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">{record.kind}</p>
           <h1 className="font-[family-name:var(--font-fraunces)] text-4xl italic tracking-tight">{name || record.name}</h1>
         </div>
+        {contract.scene && tokens ? <SceneView scene={contract.scene} tokens={tokens} /> : null}
         <form className="grid gap-5" onSubmit={(event) => void save(event)}>
           <label className="grid gap-1 text-sm">
             Name

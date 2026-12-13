@@ -34,11 +34,21 @@ The tools list systems, read one system with its tokens, list and read component
 
 There is no installable component package. There is no skill that embeds the catalog. The context the agent uses is the MCP response for the record it just asked for.
 
-Folio, the web app, is another client of the same store. It is where you sign in, create a system, choose the library and the styling template, and edit a component or a page by hand.
+Folio, the web app, is another client of the same store. It is where you sign in, design from a brief, choose which system to save into, and edit a component or a page by hand.
+
+The token belongs to the Folio account. It is not issued per design system. An agent lists the systems, then reads the component or the page you name.
+
+## Designing
+
+You write a brief, or start from an example: a side panel, a dropdown, an input, a card, a login page, a signup form. Folio turns that sentence into a preview and a contract. A side panel keeps the buttons you named. A login page keeps the email field, the password field, and the sign in button, and those become components in the system when you save the page.
+
+The description stored on the record is the brief, verbatim. A revision such as “add a phone number” adds that part. It does not replace the brief with a different component.
+
+You then choose the design system. Save writes the component, or the page and the components it uses, into that system. The next time, you pick the same system or the same component.
 
 ## What this is not
 
-It is not a generator that classifies a sentence into a card, a form, or a list and fills a canned layout. That model could not draw a side panel, because the sentence never became the structure.
+It does not classify a sentence into a canned card, form, or list and throw away the words you used. The buttons, fields, and options in the brief are the structure.
 
 It is not a place that emits a component library for the next app to import. The next app’s agent writes the interface in that app’s stack, using the contract it read.
 
@@ -50,8 +60,7 @@ It is not a place that emits a component library for the next app to import. The
 
 ## A session
 
-1. Create a system. Choose shadcn and Tailwind, or another library and another styling template.
-2. Save a component. Name it, describe it, list its parts, variants, and states.
-3. Save a page. Name the regions and which component each region uses.
-4. On the account page, create a token URL and put it in Cursor or Claude.
-5. In the next application, the agent calls the MCP tools as you, reuses the component or the page, and can update the contract when the system changes.
+1. Sign in. Design from an example or from your own brief.
+2. Save into a design system. A page also saves the components its regions name.
+3. On the account page, create one token URL for the Folio account and put it in Cursor or Claude.
+4. In the next application, name the system or the component. The agent reads that record and can update it.

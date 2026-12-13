@@ -122,6 +122,11 @@ def clean_contract(kind: str, value: object) -> dict:
     base["regions"] = regions[:40]
     base["variants"] = (variants or base["variants"])[:20]
     base["states"] = (states or base["states"])[:20]
+    from .design import clean_scene
+
+    scene = clean_scene(value.get("scene"))
+    if scene:
+        base["scene"] = scene
     return base
 
 

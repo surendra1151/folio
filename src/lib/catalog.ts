@@ -37,11 +37,41 @@ export type System = {
 export type Part = { name: string; role: string }
 export type Region = { name: string; component: string }
 
+export type Scene = {
+  type: string
+  title?: string
+  note?: string
+  active?: string
+  kind?: string
+  layout?: string
+  error?: string
+  items?: string[]
+  columns?: string[]
+  rows?: string[][]
+  facts?: { label: string; value: string }[]
+  children?: Scene[]
+}
+
 export type Contract = {
   parts: Part[]
   variants: string[]
   states: string[]
   regions: Region[]
+  scene?: Scene
+}
+
+export type DesignedPiece = {
+  name: string
+  description: string
+  contract: Contract
+}
+
+export type DesignResult = {
+  name: string
+  kind: "component" | "page"
+  description: string
+  contract: Contract
+  components: DesignedPiece[]
 }
 
 export type RecordItem = {
@@ -98,4 +128,6 @@ export const api = {
   updateRecord: (id: string, input: { name: string; description: string; contract: Contract }) =>
     request<RecordItem>(`/api/catalog/records/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
   deleteRecord: (id: string) => request<{ deleted: boolean }>(`/api/catalog/records/${id}`, { method: "DELETE" }),
+  design: (brief: string, instruction = "") =>
+    request<DesignResult>("/api/catalog/design", { method: "POST", body: JSON.stringify({ brief, instruction }) }),
 }
