@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS mfa_factors(
+    uid TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    sealed TEXT NOT NULL, last_step BIGINT NOT NULL, recovery TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS mfa_sessions(
+    digest TEXT PRIMARY KEY REFERENCES sessions(token_hash) ON DELETE CASCADE,
+    deadline BIGINT NOT NULL, pending TEXT, verified INTEGER NOT NULL DEFAULT 0);

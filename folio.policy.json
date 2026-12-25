@@ -1,0 +1,6 @@
+{
+  "repository": "local/folio",
+  "rules": [
+    { "from": "@legacy/ui", "legacy": "Button", "to": "@/components/ui/button", "replacement": "Button" }
+  ]
+}

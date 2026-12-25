@@ -1,0 +1,39 @@
+name: Folio design checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  advisory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: tooling
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tooling
+      - name: Check imports and prepare migration batch
+        env:
+          FOLIO_CAPTURE_SOURCE: ${{ vars.FOLIO_CAPTURE_SOURCE }}
+          FOLIO_REPOSITORY: ${{ github.repository }}
+          FOLIO_REVISION: ${{ github.sha }}
+          BASE: ${{ github.event_name == 'pull_request' && 'tooling' || '-' }}
+        run: node tooling/scripts/automation/cli.mjs candidate tooling/folio.policy.json reports "$BASE"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: folio-reports
+          path: reports/
+          retention-days: 7

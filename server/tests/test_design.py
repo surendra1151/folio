@@ -61,6 +61,38 @@ class DesignTests(unittest.TestCase):
         result = design(brief)
         self.assertEqual(result["description"], brief)
 
+    def test_navbar_keeps_named_links(self):
+        result = design("Navigation bar with Home, Pricing, Docs, and Sign in.")
+        self.assertEqual(result["kind"], "component")
+        self.assertEqual(result["name"], "Navigation bar")
+        self.assertEqual(result["contract"]["scene"]["type"], "navbar")
+        self.assertEqual(result["contract"]["scene"]["items"], ["Home", "Pricing", "Docs", "Sign in"])
+
+    def test_chained_revisions_preserve_prior_edits_and_support_removal(self):
+        first = design("Signup form for a design critique tool. Name, work email, and role. No marketing checkbox.")
+        second = design(first["description"], "Add a phone number too", first)
+        third = design(second["description"], "Add a company field", second)
+        names = [part["name"] for part in third["contract"]["parts"]]
+        self.assertEqual(names, ["Name", "Work email", "Role", "Phone number", "Company"])
+        fourth = design(third["description"], "Remove the role field", third)
+        names_after_drop = [part["name"] for part in fourth["contract"]["parts"]]
+        self.assertEqual(names_after_drop, ["Name", "Work email", "Phone number", "Company"])
+
+    def test_natural_form_prompt_extracts_all_fields_and_submit(self):
+        result = design("Create a form to gather personal information like name, email, phone number, address with a submit button")
+        self.assertEqual(result["kind"], "component")
+        self.assertEqual(result["name"], "Personal information")
+        self.assertEqual(
+            [(part["name"], part["role"]) for part in result["contract"]["parts"]],
+            [
+                ("Name", "field"),
+                ("Email", "field"),
+                ("Phone number", "field"),
+                ("Address", "field"),
+                ("Submit", "action"),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

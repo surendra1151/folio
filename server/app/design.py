@@ -7,7 +7,7 @@ in the result. A word like "panel" or "projects" never swaps in a different layo
 import re
 
 SMALL = {"a", "an", "the", "of", "for", "and", "or", "to", "in", "on", "with"}
-SCENE_TYPES = {"page", "sidebar", "dropdown", "field", "card", "form", "dialog", "list", "stack", "button", "switcher"}
+SCENE_TYPES = {"page", "sidebar", "navbar", "dropdown", "field", "card", "form", "dialog", "list", "stack", "button", "switcher"}
 
 
 def clean_scene(value: object, depth: int = 0) -> dict | None:
@@ -84,6 +84,8 @@ def layout_of(brief: str) -> str:
     low = brief.lower()
     if re.search(r"side\s+panel|sidebar|side nav", low):
         return "sidebar"
+    if re.search(r"nav(?:igation)?\s*bar|navbar|top\s*bar|top\s*nav", low):
+        return "navbar"
     if re.search(r"dropdown|drop-down|combobox", low):
         return "dropdown"
     if re.search(r"\bdialog\b|\bmodal\b|confirmation", low):
@@ -128,6 +130,14 @@ def sample_for(label: str, kind: str) -> str:
         return "Design"
     if "phone" in low:
         return "+1 415 555 0100"
+    if "address" in low:
+        return "240 Mercer St, Suite 4"
+    if "company" in low or "organization" in low:
+        return "Northwind Studio"
+    if "city" in low:
+        return "San Francisco"
+    if "country" in low:
+        return "United States"
     if "commit" in low:
         return "b31c0a2"
     if "environment" in low or low == "env":
@@ -166,6 +176,19 @@ def named_fields(brief: str) -> list[str]:
     target = re.search(r"(?:input|textbox)\s+for\s+(?:an?\s+|the\s+)?([^.,]+)", brief, re.I)
     if target:
         found.insert(0, title_phrase(strip_article(target.group(1))))
+    # Natural phrasing: "... like name, email, phone number, address with a submit button"
+    if not found:
+        cleaned_brief = re.sub(r"\s+(?:with|and)\s+(?:a|an|the|single)?\s*[a-z0-9 ]{1,30}\s+(?:button|action)s?\b", "", brief, flags=re.I)
+        for intro in (
+            r"(?:such as|like|including|containing|with fields(?: of)?|with inputs(?: of)?|with)\s+([^.]+)",
+        ):
+            for match in re.finditer(intro, cleaned_brief, re.I):
+                candidate = split_list(match.group(1))
+                for item in candidate:
+                    if not re.search(r"\b(button|action|checkbox|toggle)\b", item, re.I):
+                        cleaned_item = re.sub(r"\s+(?:field|input)$", "", item, flags=re.I).strip()
+                        if cleaned_item:
+                            found.append(cleaned_item)
     return kept(found, brief)
 
 
@@ -176,7 +199,7 @@ def named_actions(brief: str) -> list[str]:
     found = []
     for match in re.finditer(r"(?:an?\s+|the\s+|single\s+)([a-z][a-z0-9]+(?:\s+[a-z][a-z0-9]+){0,3})\s+(?:button|action)", brief, re.I):
         label = title_phrase(strip_article(match.group(1)))
-        if label and " with " not in f" {label.lower()} ":
+        if label and " with " not in f" {label.lower()} " and not re.search(r"^(?:a|an|the)\s", label, re.I):
             found.append(label)
     return kept(found, brief)
 
@@ -199,16 +222,20 @@ def shown(brief: str) -> tuple[list[str], list[str]]:
 
 
 def loose_nouns(brief: str) -> list[str]:
-    """A clause that is only a list, such as 'Name, work email, and role'."""
+    """A clause that is only a list, such as 'Name, work email, and role' or 'with A, B, and C'."""
     items = []
     for sentence in re.split(r"[.]", brief):
         if re.search(r"\b(no|without|don'?t|do not|show|button|field|option)\b", sentence, re.I):
             continue
         if "," not in sentence and not re.search(r"\band\b", sentence, re.I):
             continue
-        if re.search(r"\b(with|for|create|page|form|card|list|panel)\b", sentence, re.I) and sentence.lower().strip().startswith(("create", "quiet", "dense", "dashboard", "signup", "login")):
-            continue
-        candidate = split_list(sentence)
+        with_clause = re.search(r"\bwith\s+([^.]+)$", sentence, re.I)
+        if with_clause:
+            candidate = split_list(with_clause.group(1))
+        else:
+            if re.search(r"\b(for|create|page|form|card|list|panel)\b", sentence, re.I) and sentence.lower().strip().startswith(("create", "quiet", "dense", "dashboard", "signup", "login")):
+                continue
+            candidate = split_list(sentence)
         if 2 <= len(candidate) <= 8 and all(len(item.split()) <= 4 for item in candidate):
             items.extend(candidate)
     return kept(items, brief)
@@ -221,8 +248,9 @@ def colon_items(brief: str) -> list[str]:
 
 def subject_name(brief: str, kind: str) -> str:
     patterns = [
-        r"(?:dropdown|input|card|page|form|dialog|list)\s+for\s+(?:an?\s+|the\s+)?([a-z][a-z0-9 ]{0,40})",
-        r"([a-z][a-z0-9 ]{0,32}?)\s+(dropdown|card|page|form|dialog|list|panel)",
+        r"(?:to gather|for collecting|for gathering|collecting|gathering)\s+(?:an?\s+|the\s+)?([a-z][a-z0-9 ]{0,32}?)(?:\s+(?:like|such as|with|including)\b|[.,]|$)",
+        r"(?:dropdown|input|card|page|form|dialog|list|navbar|navigation\s+bar)\s+for\s+(?:an?\s+|the\s+)?([a-z][a-z0-9 ]{0,40})",
+        r"([a-z][a-z0-9 ]{0,32}?)\s+(dropdown|card|page|form|dialog|list|panel|navbar|navigation\s+bar)",
         r"(?:a|an|the)\s+([a-z][a-z0-9 ]{0,32}?)\s+(?:input|field)",
     ]
     for pattern in patterns:
@@ -237,6 +265,7 @@ def subject_name(brief: str, kind: str) -> str:
             return phrase
     defaults = {
         "sidebar": "Side panel",
+        "navbar": "Navigation bar",
         "dropdown": "Dropdown",
         "field": "Input",
         "card": "Card",
@@ -294,6 +323,8 @@ def compose(brief: str) -> dict:
         options = nouns or ["Option"]
     if kind == "sidebar" and not actions:
         actions = nouns or ["Item"]
+    if kind == "navbar" and not actions:
+        actions = nouns or ["Home"]
     if kind == "list" and not columns:
         columns = nouns or ["Item"]
     if kind == "card" and not facts and not actions:
@@ -309,6 +340,8 @@ def compose(brief: str) -> dict:
     name = subject_name(brief, kind)
     if kind == "sidebar":
         name = "Side panel"
+    elif kind == "navbar":
+        name = "Navigation bar"
     elif kind == "page" and re.search(r"\blogin\b", brief, re.I):
         name = "Login"
     elif kind == "page" and re.search(r"\bdashboard\b", brief, re.I):
@@ -335,6 +368,9 @@ def compose(brief: str) -> dict:
     if kind == "sidebar":
         parts = [part(item, "button") for item in actions]
         scene = {"type": "sidebar", "title": name, "items": actions, "active": actions[0] if actions else ""}
+    elif kind == "navbar":
+        parts = [part(item, "link") for item in actions]
+        scene = {"type": "navbar", "title": name, "items": actions, "active": actions[0] if actions else ""}
     elif kind == "dropdown":
         parts = [part("Trigger", name), part("Menu", "options"), *[part(item, "option") for item in options]]
         states = ["closed", "open", "selected"]
@@ -399,9 +435,15 @@ def page_scene(name: str, brief: str, fields: list[str], actions: list[str], col
     low = brief.lower()
 
     if re.search(r"\bdashboard\b", low) or (re.search(r"\blist\b", low) and re.search(r"\bgrid\b", low)):
-        search = "Search"
         status = "Status"
         listing = "Projects" if "project" in low else name
+        statuses = ["All", "Active", "In Review", "Shipped"]
+        columns_out = ["Project", "Status", "Updated"]
+        rows_out = [
+            ["Northwind Brand", "Active", "2h ago"],
+            ["Folio Catalog", "Shipped", "1d ago"],
+            ["Billing Portal", "In Review", "3d ago"],
+        ]
         regions = [
             {"name": "Search", "component": "Search"},
             {"name": "Filter", "component": status},
@@ -409,21 +451,21 @@ def page_scene(name: str, brief: str, fields: list[str], actions: list[str], col
         ]
         pieces = [
             component_contract("Search", "field", field_node("Search"), states=["default"]),
-            component_contract(status, "filter", {"type": "dropdown", "title": status, "items": ["Any"], "active": "Any"}),
+            component_contract(status, "filter", {"type": "dropdown", "title": status, "items": statuses, "active": "All"}),
             component_contract(
                 listing,
                 "results",
-                {"type": "list", "title": listing, "columns": ["Name"], "rows": [["—"], ["—"]]},
+                {"type": "list", "title": listing, "columns": columns_out, "rows": rows_out},
                 variants=variants if variants != ["default"] else ["list", "grid"],
             ),
         ]
         children = [
             field_node("Search"),
-            {"type": "dropdown", "title": status, "items": ["Any"], "active": "Any"},
-            {"type": "switcher", "title": "View", "items": ["List", "Grid"], "active": "List"},
-            {"type": "list", "title": listing, "columns": ["Name"], "rows": [["—"], ["—"]]},
+            {"type": "dropdown", "title": status, "items": statuses, "active": "All"},
+            {"type": "switcher", "title": "View", "items": ["Grid", "List"], "active": "Grid" if "grid" in low else "List"},
+            {"type": "list", "title": listing, "columns": columns_out, "rows": rows_out},
         ]
-        return regions, pieces, {"type": "page", "title": name, "layout": "workspace", "children": children}
+        return regions, pieces, {"type": "page", "title": name, "layout": "stack", "children": children}
 
     if re.search(r"side\s+panel|sidebar", low):
         buttons = named_actions(brief) or ["Overview"]
@@ -452,7 +494,7 @@ def page_scene(name: str, brief: str, fields: list[str], actions: list[str], col
 
     if not children:
         children.append({"type": "stack", "title": name, "note": "Nothing named in the brief yet."})
-        regions.append({"name": "Main", "component": name})
+        # An empty layout has no component reference until a child is defined.
 
     layout = "center" if re.search(r"\blogin\b|\bsign\s*in\b|\bsignup\b|\bsign up\b", low) else "stack"
     if any(child.get("type") == "sidebar" for child in children):
@@ -476,57 +518,160 @@ def addition(instruction: str) -> tuple[str, str] | None:
     return label, role
 
 
-def apply_instruction(design: dict, instruction: str, brief: str) -> dict:
+def removal(instruction: str) -> str | None:
+    match = re.search(
+        r"\b(?:remove|drop|delete|hide)\s+(?:an?\s+|the\s+)?(.+?)(?:\s+field|\s+button|\s+input|\s+action|\s+option)?$",
+        instruction.strip(),
+        re.I,
+    )
+    if not match:
+        return None
+    raw = re.sub(r"\s+(field|button|input|action|option)$", "", match.group(1).strip(" ."), flags=re.I)
+    label = title_phrase(raw)
+    return label or None
+
+
+def apply_instruction(design_obj: dict, instruction: str, brief: str) -> dict:
+    removed = removal(instruction)
+    if removed:
+        if design_obj["kind"] == "page":
+            regions = [r for r in design_obj["contract"]["regions"] if r["name"].lower() != removed.lower() and r["component"].lower() != removed.lower()]
+            pieces = [p for p in design_obj.get("components", []) if p["name"].lower() != removed.lower()]
+            scene = dict(design_obj["contract"].get("scene") or {"type": "page", "title": design_obj["name"], "layout": "stack", "children": []})
+            scene["children"] = [c for c in (scene.get("children") or []) if str(c.get("title") or "").lower() != removed.lower()]
+            contract = {**design_obj["contract"], "regions": regions, "scene": scene}
+            return {**design_obj, "contract": contract, "components": pieces}
+        parts = [p for p in design_obj["contract"]["parts"] if p["name"].lower() != removed.lower()]
+        scene = dict(design_obj["contract"].get("scene") or {"type": "stack", "title": design_obj["name"]})
+        if "items" in scene:
+            scene["items"] = [i for i in (scene.get("items") or []) if i.lower() != removed.lower()]
+        if "facts" in scene:
+            scene["facts"] = [f for f in (scene.get("facts") or []) if str(f.get("label") or "").lower() != removed.lower()]
+        if "children" in scene:
+            scene["children"] = [c for c in (scene.get("children") or []) if str(c.get("title") or "").lower() != removed.lower()]
+        contract = {**design_obj["contract"], "parts": parts, "scene": scene}
+        return {**design_obj, "contract": contract}
+
     added = addition(instruction)
     if not added:
         merged = compose(f"{brief.rstrip('.')}. {instruction}")
-        merged["name"] = design["name"]
+        merged["name"] = design_obj["name"]
         return merged
     label, role = added
-    if design["kind"] == "page":
-        regions = list(design["contract"]["regions"])
-        pieces = list(design["components"])
+    if design_obj["kind"] == "page":
+        regions = list(design_obj["contract"]["regions"])
+        pieces = list(design_obj.get("components") or [])
         if any(item["name"].lower() == label.lower() for item in regions):
-            return design
+            return design_obj
         component = label if label.lower().endswith(role) else f"{label} {'button' if role == 'button' else 'field'}"
         regions.append({"name": label, "component": component})
         scene_child = {"type": "button", "title": label} if role == "button" else field_node(label)
         pieces.append(component_contract(component, role, scene_child))
-        scene = dict(design["contract"]["scene"])
+        scene = dict(design_obj["contract"].get("scene") or {"type": "page", "title": design_obj["name"], "layout": "stack", "children": []})
         scene["children"] = [*(scene.get("children") or []), scene_child]
-        contract = dict(design["contract"])
+        contract = dict(design_obj["contract"])
         contract["regions"] = regions
         contract["scene"] = scene
-        return {**design, "contract": contract, "components": pieces}
+        return {**design_obj, "contract": contract, "components": pieces}
 
-    parts = list(design["contract"]["parts"])
+    parts = list(design_obj["contract"]["parts"])
     if any(item["name"].lower() == label.lower() for item in parts):
-        return design
+        return design_obj
     parts.append(part(label, role))
-    scene = dict(design["contract"]["scene"])
+    scene = dict(design_obj["contract"].get("scene") or {"type": "stack", "title": design_obj["name"]})
     child = {"type": "button", "title": label} if role == "button" else field_node(label)
     if scene.get("type") in {"form", "stack", "page"}:
         scene["children"] = [*(scene.get("children") or []), child]
-    elif scene.get("type") == "card" and role == "button":
+    elif scene.get("type") in {"sidebar", "navbar", "dropdown"} and role in {"button", "option", "link"}:
         scene["items"] = [*(scene.get("items") or []), label]
+    elif scene.get("type") == "card":
+        if role == "button":
+            scene["items"] = [*(scene.get("items") or []), label]
+        else:
+            scene["facts"] = [*(scene.get("facts") or []), {"label": label, "value": sample_for(label, "text") or "—"}]
     elif scene.get("type") == "field":
-        scene = {"type": "form", "title": design["name"], "children": [scene, child]}
+        scene = {"type": "form", "title": design_obj["name"], "children": [scene, child]}
     else:
-        scene = {"type": "stack", "title": design["name"], "children": [scene, child]}
-    contract = dict(design["contract"])
+        scene = {"type": "stack", "title": design_obj["name"], "children": [scene, child]}
+    contract = dict(design_obj["contract"])
     contract["parts"] = parts
     contract["scene"] = scene
-    return {**design, "contract": contract}
+    return {**design_obj, "contract": contract}
 
 
-def design(brief: str, instruction: str = "") -> dict:
+def sync_scene(kind: str, name: str, contract: dict) -> dict:
+    """Rebuild a contract's scene when parts or regions are edited manually."""
+    existing = contract.get("scene") if isinstance(contract.get("scene"), dict) else {}
+    scene_type = existing.get("type")
+    if kind == "page":
+        regions = contract.get("regions") or []
+        layout = existing.get("layout") or "stack"
+        children = []
+        for region in regions:
+            rname = str(region.get("name") or "").strip()
+            comp = str(region.get("component") or rname).strip()
+            low = f"{rname} {comp}".lower()
+            if "side" in low:
+                children.append({"type": "sidebar", "title": comp or "Side panel", "items": ["Overview"], "active": "Overview"})
+                layout = "workspace"
+            elif "button" in low or "action" in low or "sign in" in low:
+                children.append({"type": "button", "title": rname or comp})
+            else:
+                children.append(field_node(rname or comp))
+        if not children:
+            children.append({"type": "stack", "title": name, "note": "No regions yet."})
+        return {"type": "page", "title": name, "layout": layout, "children": children}
+
+    parts = contract.get("parts") or []
+    if scene_type in {"sidebar", "navbar"}:
+        items = [str(p.get("name") or "").strip() for p in parts if str(p.get("name") or "").strip()]
+        return {"type": scene_type, "title": name, "items": items, "active": items[0] if items else ""}
+    if scene_type == "dropdown":
+        options = [str(p.get("name") or "").strip() for p in parts if str(p.get("role") or "").lower() == "option"]
+        if not options:
+            options = [str(p.get("name") or "").strip() for p in parts if str(p.get("name") or "").lower() not in {"trigger", "menu"}]
+        return {"type": "dropdown", "title": name, "items": options, "active": options[0] if options else ""}
+    if scene_type == "card":
+        facts = [{"label": p["name"], "value": sample_for(p["name"], "text") or "—"} for p in parts if str(p.get("role") or "").lower() != "action"]
+        items = [p["name"] for p in parts if str(p.get("role") or "").lower() == "action"]
+        return {"type": "card", "title": name, "facts": facts, "items": items}
+    if scene_type == "dialog":
+        items = [p["name"] for p in parts if str(p.get("role") or "").lower() == "action"]
+        return {"type": "dialog", "title": name, "note": existing.get("note") or "", "items": items or ["Keep", "Discard"]}
+    if scene_type == "list":
+        cols = [p["name"] for p in parts]
+        return {"type": "list", "title": name, "columns": cols or ["Item"], "rows": [[sample_for(c, "text") or "—" for c in (cols or ["Item"])]]}
+
+    children = []
+    for p in parts:
+        pname = str(p.get("name") or "").strip()
+        role = str(p.get("role") or "").lower()
+        if not pname:
+            continue
+        if role in {"button", "action", "link"}:
+            children.append({"type": "button", "title": pname})
+        else:
+            children.append(field_node(pname))
+    return {"type": scene_type if scene_type in {"form", "stack"} else "stack", "title": name, "children": children}
+
+
+def design(brief: str, instruction: str = "", current: dict | None = None) -> dict:
     text = brief.strip()
     if len(text) < 8:
         raise ValueError("Describe the component or the page in a sentence.")
-    result = compose(text)
-    if instruction.strip():
+    if current and isinstance(current, dict) and isinstance(current.get("contract"), dict) and instruction.strip():
+        result = {
+            "name": str(current.get("name") or "Component"),
+            "kind": "page" if current.get("kind") == "page" else "component",
+            "contract": dict(current["contract"]),
+            "components": list(current.get("components") or []),
+        }
         result = apply_instruction(result, instruction.strip(), text)
+    else:
+        result = compose(text)
+        if instruction.strip():
+            result = apply_instruction(result, instruction.strip(), text)
     result["description"] = text
-    for piece in result["components"]:
+    for piece in result.get("components", []):
         piece["description"] = text
     return result

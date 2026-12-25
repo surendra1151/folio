@@ -49,38 +49,38 @@
 }
 
 :root {
-  --background: #efece4;
-  --foreground: #1c1917;
-  --card: #f7f5ef;
-  --card-foreground: #1c1917;
-  --popover: #f7f5ef;
-  --popover-foreground: #1c1917;
-  --primary: #1c1917;
-  --primary-foreground: #f7f5ef;
-  --secondary: #e7e2d6;
-  --secondary-foreground: #1c1917;
-  --muted: #e7e2d6;
-  --muted-foreground: #57534e;
-  --accent: #e7e2d6;
-  --accent-foreground: #1c1917;
-  --destructive: #9f1239;
-  --border: #ddd6c8;
-  --input: #ddd6c8;
-  --ring: #1c1917;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0e0e10;
+  --card-foreground: #ffffff;
+  --popover: #141417;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #18181b;
+  --secondary-foreground: #e4e4e7;
+  --muted: #18181b;
+  --muted-foreground: #8a8a93;
+  --accent: #1f1f24;
+  --accent-foreground: #ffffff;
+  --destructive: #f43f5e;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: rgba(255, 255, 255, 0.35);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #09090b;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: rgba(255, 255, 255, 0.3);
 }
 
 .dark {
@@ -130,9 +130,19 @@
 }
 
 .canvas-grid {
-  background-color: #e6e1d6;
+  background-color: #060608;
   background-image:
-    linear-gradient(to right, rgba(28, 25, 23, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 25, 23, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+@keyframes source-sweep {
+  from { stroke-dashoffset: 610; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .source-edge {
+    animation: source-sweep 2s ease-in-out 2;
+  }
 }

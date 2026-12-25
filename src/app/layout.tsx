@@ -19,17 +19,17 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Folio — design catalog",
-  description: "Save a design system, its components, and its pages. Coding tools read and update them through MCP.",
+  title: "Folio — Design workspace",
+  description: "Discover, create and reuse design systems across your applications and AI tools.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-background text-foreground">
+      <body className="min-h-full bg-background text-foreground selection:bg-white selection:text-black">
         {children}
       </body>
     </html>

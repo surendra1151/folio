@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "sourceFiles": 31,
+  "systems": [
+    {
+      "root": ".",
+      "name": "folio",
+      "version": "0.1.0",
+      "evidence": [
+        "shadcn: components.json",
+        "Shared UI directory",
+        "73 CSS custom properties"
+      ],
+      "tokens": [
+        "--accent",
+        "--accent-foreground",
+        "--background",
+        "--border",
+        "--card",
+        "--card-foreground",
+        "--chart-1",
+        "--chart-2",
+        "--chart-3",
+        "--chart-4",
+        "--chart-5",
+        "--color-accent",
+        "--color-accent-foreground",
+        "--color-background",
+        "--color-border",
+        "--color-card",
+        "--color-card-foreground",
+        "--color-chart-1",
+        "--color-chart-2",
+        "--color-chart-3",
+        "--color-chart-4",
+        "--color-chart-5",
+        "--color-destructive",
+        "--color-foreground",
+        "--color-input",
+        "--color-muted",
+        "--color-muted-foreground",
+        "--color-popover",
+        "--color-popover-foreground",
+        "--color-primary",
+        "--color-primary-foreground",
+        "--color-ring",
+        "--color-secondary",
+        "--color-secondary-foreground",
+        "--color-sidebar",
+        "--color-sidebar-accent",
+        "--color-sidebar-accent-foreground",
+        "--color-sidebar-border",
+        "--color-sidebar-foreground",
+        "--color-sidebar-primary",
+        "--color-sidebar-primary-foreground",
+        "--color-sidebar-ring",
+        "--destructive",
+        "--font-heading",
+        "--font-mono",
+        "--font-sans",
+        "--foreground",
+        "--input",
+        "--muted",
+        "--muted-foreground",
+        "--popover",
+        "--popover-foreground",
+        "--primary",
+        "--primary-foreground",
+        "--radius",
+        "--radius-2xl",
+        "--radius-3xl",
+        "--radius-4xl",
+        "--radius-lg",
+        "--radius-md",
+        "--radius-sm",
+        "--radius-xl",
+        "--ring",
+        "--secondary",
+        "--secondary-foreground",
+        "--sidebar",
+        "--sidebar-accent",
+        "--sidebar-accent-foreground",
+        "--sidebar-border",
+        "--sidebar-foreground",
+        "--sidebar-primary",
+        "--sidebar-primary-foreground",
+        "--sidebar-ring"
+      ],
+      "componentIds": [
+        "src/components/ui/badge.tsx#Badge",
+        "src/components/ui/button.tsx#Button",
+        "src/components/ui/input.tsx#Input",
+        "src/components/ui/textarea.tsx#Textarea"
+      ],
+      "confidence": "medium",
+      "status": "candidate"
+    }
+  ],
+  "components": [
+    {
+      "id": "src/components/catalog/account.tsx#Account",
+      "name": "Account",
+      "file": "src/components/catalog/account.tsx",
+      "line": 18,
+      "exports": [
+        {
+          "file": "src/components/catalog/account.tsx",
+          "name": "Account"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/account/page.tsx",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/auth-form.tsx#AuthForm",
+      "name": "AuthForm",
+      "file": "src/components/catalog/auth-form.tsx",
+      "line": 12,
+      "exports": [
+        {
+          "file": "src/components/catalog/auth-form.tsx",
+          "name": "AuthForm"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/login/page.tsx",
+          "line": 7
+        },
+        {
+          "file": "src/app/register/page.tsx",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/discovery-film.tsx#DiscoveryFilm",
+      "name": "DiscoveryFilm",
+      "file": "src/components/catalog/discovery-film.tsx",
+      "line": 6,
+      "exports": [
+        {
+          "file": "src/components/catalog/discovery-film.tsx",
+          "name": "DiscoveryFilm"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/auth-form.tsx",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/home.tsx#CatalogHome",
+      "name": "CatalogHome",
+      "file": "src/components/catalog/home.tsx",
+      "line": 4,
+      "exports": [
+        {
+          "file": "src/components/catalog/home.tsx",
+          "name": "CatalogHome"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/page.tsx",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/library.tsx#LibraryView",
+      "name": "LibraryView",
+      "file": "src/components/catalog/library.tsx",
+      "line": 37,
+      "exports": [
+        {
+          "file": "src/components/catalog/library.tsx",
+          "name": "LibraryView"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/library/page.tsx",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/live-preview.tsx#LivePreview",
+      "name": "LivePreview",
+      "file": "src/components/catalog/live-preview.tsx",
+      "line": 7,
+      "exports": [
+        {
+          "file": "src/components/catalog/live-preview.tsx",
+          "name": "LivePreview"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 650
+        },
+        {
+          "file": "src/components/catalog/library.tsx",
+          "line": 296
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/nav.tsx#AppHeader",
+      "name": "AppHeader",
+      "file": "src/components/catalog/nav.tsx",
+      "line": 9,
+      "exports": [
+        {
+          "file": "src/components/catalog/nav.tsx",
+          "name": "AppHeader"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 161
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 270
+        },
+        {
+          "file": "src/components/catalog/library.tsx",
+          "line": 111
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 142
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 145
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/record-view.tsx#RecordView",
+      "name": "RecordView",
+      "file": "src/components/catalog/record-view.tsx",
+      "line": 15,
+      "exports": [
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "name": "RecordView"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/systems/[id]/records/[recordId]/page.tsx",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/scene.tsx#SceneView",
+      "name": "SceneView",
+      "file": "src/components/catalog/scene.tsx",
+      "line": 6,
+      "exports": [
+        {
+          "file": "src/components/catalog/scene.tsx",
+          "name": "SceneView"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/live-preview.tsx",
+          "line": 42
+        },
+        {
+          "file": "src/components/catalog/live-preview.tsx",
+          "line": 124
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/studio.tsx#Studio",
+      "name": "Studio",
+      "file": "src/components/catalog/studio.tsx",
+      "line": 44,
+      "exports": [
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "name": "Studio"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/design/page.tsx",
+          "line": 7
+        },
+        {
+          "file": "src/components/catalog/home.tsx",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/system-preview.tsx#SystemPreview",
+      "name": "SystemPreview",
+      "file": "src/components/catalog/system-preview.tsx",
+      "line": 5,
+      "exports": [
+        {
+          "file": "src/components/catalog/system-preview.tsx",
+          "name": "SystemPreview"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 524
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 768
+        },
+        {
+          "file": "src/components/catalog/library.tsx",
+          "line": 206
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "id": "src/components/catalog/system-view.tsx#SystemView",
+      "name": "SystemView",
+      "file": "src/components/catalog/system-view.tsx",
+      "line": 14,
+      "exports": [
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "name": "SystemView"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/app/systems/[id]/page.tsx",
+          "line": 14
+        }
+      ]
+    },
+    {
+      "id": "src/components/ui/badge.tsx#Badge",
+      "name": "Badge",
+      "file": "src/components/ui/badge.tsx",
+      "line": 29,
+      "exports": [
+        {
+          "file": "src/components/ui/badge.tsx",
+          "name": "Badge"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 172
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "id": "src/components/ui/button.tsx#Button",
+      "name": "Button",
+      "file": "src/components/ui/button.tsx",
+      "line": 42,
+      "exports": [
+        {
+          "file": "src/components/ui/button.tsx",
+          "name": "Button"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 255
+        },
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 257
+        },
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 272
+        },
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 276
+        },
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 281
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 373
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 409
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 497
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 605
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 657
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 673
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 727
+        },
+        {
+          "file": "src/components/catalog/library.tsx",
+          "line": 161
+        },
+        {
+          "file": "src/components/catalog/auth-form.tsx",
+          "line": 59
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 123
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 156
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 176
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 187
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 214
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 239
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 131
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 156
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 159
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 180
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 256
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 280
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 328
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 333
+        }
+      ]
+    },
+    {
+      "id": "src/components/ui/input.tsx#Input",
+      "name": "Input",
+      "file": "src/components/ui/input.tsx",
+      "line": 5,
+      "exports": [
+        {
+          "file": "src/components/ui/input.tsx",
+          "name": "Input"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/account.tsx",
+          "line": 237
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 398
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 535
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 563
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 591
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 735
+        },
+        {
+          "file": "src/components/catalog/auth-form.tsx",
+          "line": 53
+        },
+        {
+          "file": "src/components/catalog/auth-form.tsx",
+          "line": 57
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 196
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 203
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 219
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 246
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 173
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 188
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 279
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 320
+        }
+      ]
+    },
+    {
+      "id": "src/components/ui/textarea.tsx#Textarea",
+      "name": "Textarea",
+      "file": "src/components/ui/textarea.tsx",
+      "line": 4,
+      "exports": [
+        {
+          "file": "src/components/ui/textarea.tsx",
+          "name": "Textarea"
+        }
+      ],
+      "uses": [
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 359
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 661
+        },
+        {
+          "file": "src/components/catalog/studio.tsx",
+          "line": 677
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 220
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 227
+        },
+        {
+          "file": "src/components/catalog/system-view.tsx",
+          "line": 233
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 192
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 238
+        },
+        {
+          "file": "src/components/catalog/record-view.tsx",
+          "line": 247
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "warnings": []
+}
