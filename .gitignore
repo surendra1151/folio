@@ -45,3 +45,9 @@ next-env.d.ts
 /server/data
 **/__pycache__
 *.pyc
+
+# Locally bundled React preview runtime
+/public/folio-preview.js*
+
+# Local automation reports and migration patches
+/.folio/

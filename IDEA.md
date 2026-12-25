@@ -1,4 +1,6 @@
-# Folio — design
+# Folio — original catalog design
+
+> This document describes the early account-based prototype. The [enterprise production plan](docs/production-plan.md) supersedes its scope and publishing model.
 
 Folio is the catalog for a design system you want an agent to keep using. You save a system, the components in it, and the pages those components compose. Cursor, Claude, and any other coding tool that speaks MCP read that catalog and write back to it. Folio does not publish a component library, and it does not copy the catalog into a skill file.
 
@@ -20,15 +22,11 @@ The description is kept verbatim. The contract is the structure. Together they a
 
 You sign in on the Folio page. The session is an httpOnly cookie. Every system belongs to that account, and every read or write is limited to it.
 
-MCP does not have its own login form. On the account page you create a token URL, shown once:
-
-`http://127.0.0.1:3848/mcp/t/<token>`
-
-Cursor or Claude uses that URL. FastAPI resolves the token to the same account. A call with no token, or a revoked token, is refused. Creating a new URL revokes the previous one. Logging out of the browser ends the site session and leaves the token until you revoke it.
+MCP clients connect to `http://127.0.0.1:3848/mcp` and request authorization. The user signs in, picks one workspace and approves specific permissions for one hour. Ending the browser session leaves the grant active until expiry or revocation in Integrations.
 
 ## How an agent uses it
 
-FastAPI is the store. The token URL is the only door into that store for a coding tool.
+FastAPI is the store. A coding tool uses the authorized MCP endpoint.
 
 The tools list systems, read one system with its tokens, list and read components and pages, and save or delete them. A change made in Cursor or Claude is the same write Folio makes in the browser, for that account.
 
@@ -56,11 +54,11 @@ It is not a place that emits a component library for the next app to import. The
 
 - The catalog API and the MCP server are Python, FastAPI, SQLite.
 - The browser client is Next.js. It calls the API on the same origin. The API refuses a state-changing request whose `Sec-Fetch-Site` is anything other than `same-origin` or `none`.
-- MCP is served by FastAPI on loopback. The browser does not call it. A coding tool calls the token URL created after login.
+- MCP is served by FastAPI on loopback. The browser does not call it. A coding tool presents its bearer credential in the authorization header.
 
 ## A session
 
 1. Sign in. Design from an example or from your own brief.
 2. Save into a design system. A page also saves the components its regions name.
-3. On the account page, create one token URL for the Folio account and put it in Cursor or Claude.
+3. Copy the configuration from Integrations and authorize the client in Folio.
 4. In the next application, name the system or the component. The agent reads that record and can update it.
